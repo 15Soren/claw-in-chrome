@@ -614,7 +614,7 @@ async function testSidepanelAnchorsExist() {
   assertIncludes(source, "const __cpSidepanelRenderConversationScrollLayer = ak;", "sidepanel bundle");
   assertIncludes(source, "const __cpSidepanelTimelineGroupShell = Ul;", "sidepanel bundle");
   assertIncludes(source, "语义锚点：timeline block renderer 读的是 tool_use 块，但展示时会去 toolResultsByToolId 账本里取对应结果。", "sidepanel bundle");
-  assertIncludes(source, "语义锚点：turn_answer_start 会把 assistant 输出切成“时间线阶段”和“最终回答阶段”两段。", "sidepanel bundle");
+  assertIncludes(source, "语义锚点：turn_answer_start 分隔时间线与最终回答；标记后的工具仍走工具卡片 renderer。", "sidepanel bundle");
   assertIncludes(source, "语义锚点：turn_answer_start 只是阶段分割标记，本身不渲染。", "sidepanel bundle");
   assertIncludes(source, "语义锚点：Yw(...) 只处理单条 assistant 消息内部的 block 组装；tool_group 路径不会经过这里，而是走 ok -> ik。", "sidepanel bundle");
   assertIncludes(source, "语义锚点：messageGroups 里的 tool_group 会被渲染成可折叠 TimelineGroup，里面再逐条消费 tool_use/tool_result。", "sidepanel bundle");
@@ -1235,7 +1235,7 @@ async function testDeobfuscationMapMentionsCurrentFocusFiles() {
   assertIncludes(source, "__cpSidepanelRenderBrowserToolTimelineCard", "DEOBFUSCATION_MAP");
   assertIncludes(source, "__cpSidepanelRenderBrowserToolResultCard", "DEOBFUSCATION_MAP");
   assertIncludes(source, "timeline block renderer 读的是 tool_use 块，但展示时会去 toolResultsByToolId 账本里取对应结果", "DEOBFUSCATION_MAP");
-  assertIncludes(source, "turn_answer_start 会把 assistant 输出切成“时间线阶段”和“最终回答阶段”两段", "DEOBFUSCATION_MAP");
+  assertIncludes(source, "`turn_answer_start` 分隔时间线与最终回答；标记后的工具仍由 `Jw` 渲染成卡片", "DEOBFUSCATION_MAP");
   assertIncludes(source, "messageGroups 里的 tool_group 会被渲染成可折叠 TimelineGroup", "DEOBFUSCATION_MAP");
   assertIncludes(source, "sidepanel timeline renderContext 账本，不负责 messageGroups 构造", "DEOBFUSCATION_MAP");
   assertIncludes(source, "messageGroups 构造入口", "DEOBFUSCATION_MAP");

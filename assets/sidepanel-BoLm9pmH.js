@@ -32026,7 +32026,7 @@ const Kx = a.memo(function ({
   // 语义锚点：working status 可见条件。
   // 只有“仍在流式执行 + 已有 timeline blocks + 还没进入 turn over 锁存”时，才显示 live status。
   const $ = !s && t && e.length > 0 && !V.current;
-  const H = o.length > 0 || u !== null;
+  const H = o.length > 0 || u != null;
   const B = a.useCallback(e => {
     const t = e;
     // 语义锚点：等待输入工具判定。
@@ -32152,9 +32152,9 @@ const Kx = a.memo(function ({
   return l.jsx("div", {
     className: y,
     children: l.jsxs("div", {
-      className: "grid grid-rows-[auto_auto] min-w-0",
+      className: "flex flex-col min-w-0",
       children: [he && l.jsxs("div", {
-        className: "row-start-1 col-start-1 min-w-0",
+        className: "min-w-0",
         children: [l.jsx(Wx, {
           isWorking: ae,
           statusText: ue,
@@ -32218,16 +32218,11 @@ const Kx = a.memo(function ({
           className: "min-w-0",
           children: N
         })]
-      }), (he || H) && l.jsxs("div", {
-        className: "row-start-2 col-start-1 relative grid isolate min-w-0",
-        children: [H && l.jsx("div", {
-          className: "row-start-1 col-start-1 relative z-[2] min-w-0",
-          children: u ?? o.map((e, t) => l.jsx("div", {
-            children: c?.(e, t)
-          }, `after-${t}`))
-        }), he && l.jsx(te, {
+      }), he && l.jsx("div", {
+        className: "relative min-w-0",
+        children: l.jsx(te, {
           children: $ && l.jsx(ne.div, {
-            className: `row-start-1 col-start-1 relative min-w-0 z-[3] overflow-hidden ${g ?? ""}`,
+            className: `relative min-w-0 overflow-hidden ${g ?? ""}`,
             style: {
               overflowAnchor: "none"
             },
@@ -32276,7 +32271,12 @@ const Kx = a.memo(function ({
               }), !ie && w]
             })
           }, "expanded-tools")
-        })]
+        })
+      }), H && l.jsx("div", {
+        className: "min-w-0",
+        children: u ?? o.map((e, t) => l.jsx("div", {
+          children: c?.(e, t)
+        }, `after-${t}`))
       })]
     })
   });
@@ -32990,7 +32990,7 @@ const nb = (e, t, n, s) => {
     icon: o
   };
 };
-const sb = new Set(["computer", "click", "navigate", "read_page", "find", "screenshot", "get_page_text", "form_input", "type", "wait", "tabs_create", "tabs_context", "upload_image", "file_upload", "read_console_messages", "read_network_requests", "resize_window", "gif_creator", "execute_js"]);
+const sb = new Set(["computer", "click", "navigate", "read_page", "find", "screenshot", "get_page_text", "form_input", "type", "wait", "tabs_create", "tabs_context", "upload_image", "file_upload", "read_console_messages", "read_network_requests", "resize_window", "gif_creator", "javascript_tool", "execute_js", "execute_javascript"]);
 const rb = ({
   size: e = 16,
   className: t = ""
@@ -34520,7 +34520,7 @@ function Vb({
           id: "PytICQxIDI"
         })
       };
-    } else if (s.name === "execute_javascript") {
+    } else if (["javascript_tool", "execute_js", "execute_javascript"].includes(s.name)) {
       return {
         icon: l.jsx("span", {
           className: "text-text-300",
@@ -37233,18 +37233,20 @@ const ik = a.memo(function ({
       }, `timeline-tool-${e.block.id}`);
     }
   }, [x, u, c, f, o, h]);
-  const w = a.useCallback(e => e.type === "text" ? c ? l.jsx(Kw, {
-    text: e.block.text,
-    onComputerFileClick: h
-  }) : l.jsx(Zw, {
-    text: e.block.text,
-    variant: "assistant",
-    onComputerFileClick: h
-  }) : l.jsx(Zw, {
-    text: `Tool: ${e.block.name}`,
-    variant: "assistant",
-    onComputerFileClick: h
-  }), [c, h]);
+  const __cpAfterTimelineBlocks = a.useMemo(() => g.map(({ block }) => block), [g]);
+  const w = a.useCallback((e, index) => {
+    const result = e.type === "tool_use" ? x.get(e.block.id) : undefined;
+    return l.jsx(Jw, {
+      block: e.block,
+      toolResult: result,
+      index,
+      blocks: __cpAfterTimelineBlocks,
+      isStreaming: e.type === "text" ? c : !result && u,
+      allMessages: n,
+      messageIndex: e.messageIndex,
+      onComputerFileClick: h
+    });
+  }, [x, __cpAfterTimelineBlocks, c, u, n, h]);
   const k = a.useMemo(() => n.slice(i + 1).some(e => e.type === "result" || e.role === "user" && !!Array.isArray(e.content) && e.content.some(e => e.type === "text" && e.text?.trim())), [i, o]);
   const C = g.some(e => e.type === "text" && e.block.text?.trim());
   const _ = f.length > 0;
@@ -37252,8 +37254,7 @@ const ik = a.memo(function ({
   // 有 timelineBlocks 时，需要 finalBlocks/后续 result-user/completion signal 任一命中才算收口；纯 answer_start 场景则靠 foundTurnAnswerStart 等边界兜底。
   // 语义锚点：有 timelineBlocks 时，foundTurnAnswerStart 还不够收口；必须等 final text / later result-user / completion signal。
   const M = _ ? C || k || y : v || k || y;
-  // 语义锚点：turn_answer_start 会把 assistant 输出切成“时间线阶段”和“最终回答阶段”两段。
-  // timelineBlocks 负责展示执行过程，finalBlocks 负责展示 answer_start 之后的正文。
+  // 语义锚点：turn_answer_start 分隔时间线与最终回答；标记后的工具仍走工具卡片 renderer。
   const S = a.useCallback(e => {
     m(e && _);
   }, [m, _]);

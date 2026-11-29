@@ -67,7 +67,7 @@
       - `Vb(...) / __cpSidepanelRenderBrowserToolResultCard`：`computer / read_page / find / navigate` 的正文 consumer
       - `mb/Fb/zb`：timeline thumbnail、click overlay、drag overlay 三件套；drag 只进 debug 展开态，不进 timeline fallback
       - `timeline block renderer 读的是 tool_use 块，但展示时会去 toolResultsByToolId 账本里取对应结果`
-      - `turn_answer_start 会把 assistant 输出切成“时间线阶段”和“最终回答阶段”两段`
+      - `turn_answer_start` 分隔时间线与最终回答；标记后的工具仍由 `Jw` 渲染成卡片，回答区排在活跃时间线下方
       - `messageGroups 里的 tool_group 会被渲染成可折叠 TimelineGroup`
       - `PING_SIDEPANEL 只是活性探针，收到后立即回 success + 当前 tabId`
       - `MAIN_TAB_ACK_REQUEST 只让主 tab 回 ACK；secondary tab 收到但不匹配时直接忽略`
