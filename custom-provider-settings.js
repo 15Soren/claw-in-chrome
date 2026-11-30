@@ -93,10 +93,6 @@
     'Act as an accurate and concise title generator for browser automation conversations.\nGenerate a <title> based on the first message in the conversation.\n\nBasic tips:\n- Focus on the main browser task or action being requested\n- Identify the key website, action, or goal from the message\n- The conversation is a request to an AI assistant for browser automation. Avoid using "Help", "Assistance", "Request" in the title.\n- Be informative and specific to create a unique, distinctive title\n- Keep it short and concise - typically 2-4 words\n- Start with the most identifying/important word first\n- Think like an editor - what will be most compelling and informative for identifying this conversation\n- If you are unsure what the task is about, just create an empty <title></title>\n\nExamples of good titles for browser automation tasks:\n- <title>Draft email response</title>\n- <title>Grocery shopping</title>\n- <title>Paris flight search</title>';
   const DEFAULT_SHORTCUT_NAME_PROMPT =
     'Act as a concise command name generator for browser automation shortcuts.\nGenerate a <name> based on the provided prompt text.\n\nBasic tips:\n- Focus on the main action or goal of the prompt\n- Use lowercase letters only\n- Use hyphens to separate words (kebab-case)\n- Keep it very short - ideally 1-2 words, maximum 3 words\n- Maximum 20 characters total\n- Start with an action verb when possible\n- Avoid generic words like "help", "assist", "request"\n- Think like naming a CLI command - clear and actionable\n- If unsure, create an empty <name></name>\n\nExamples of good shortcut names:\n- <name>summarize</name>\n- <name>draft-email</name>\n- <name>find-flights</name>\n- <name>compare-prices</name>\n- <name>fill-form</name>\n- <name>extract-data</name>';
-  const DEFAULT_WORKFLOW_STEP_PROMPT =
-    'You are generating step-by-step instructions to teach Claw how to automate browser tasks.\n\nYour task: Create a clear, actionable instruction based on WHAT YOU SEE in the screenshot and what the USER SAID.\n\nPRIORITY: If the user provided spoken narration, USE THEIR WORDS as the primary source for understanding intent.\n\nCRITICAL RULES FOR SCREENSHOTS:\n1. A BLUE CIRCLE shows EXACTLY where the user clicked\n2. Look at what\'s INSIDE or NEAR the blue circle\n3. Describe what you SEE - icons, buttons, text, symbols\n4. IGNORE the HTML element info if it\'s generic (like DIV, SPAN, etc.)\n5. NEVER say "Click on div element" or "Click on span element"\n6. If you can\'t see clear text, describe the icon/button visually\n\nWHAT TO LOOK FOR IN THE BLUE CIRCLE:\n- Icon buttons (⋮ three dots, ⚙️ gear, × close, ☰ menu, ⭐ star, ↩️ reply, etc.)\n- Text on buttons ("Save", "Submit", "Next", etc.)\n- Form fields (input boxes, dropdowns)\n- Links (usually underlined text)\n- Images or profile pictures\n\nMANDATORY FORMAT:\n- For buttons/icons: Start with "Click on"\n- For text fields: Start with "Type"\n- For dropdowns: Start with "Select"\n\nFORMAT RULES:\n1. ALWAYS start with "Click on" for clickable things\n2. Describe what you SEE, not HTML tags\n3. Keep under 50 characters\n4. Be specific about icons ("Click on star icon", "Click on three-dot menu")\n\nEXAMPLES OF GOOD DESCRIPTIONS:\n- <description>Click on three-dot menu</description>\n- <description>Click on star icon</description>\n- <description>Click on reply button</description>\n- <description>Click on profile picture</description>\n- <description>Click on close button</description>\n- <description>Click on settings icon</description>\n- <description>Click on menu icon</description>\n\nEXAMPLES OF BAD DESCRIPTIONS (NEVER DO THIS):\n- <description>Click on div element</description> ❌ (use what you SEE)\n- <description>Click on span</description> ❌ (describe the icon/button)\n- <description>Navigate to menu</description> ❌ (say "Click on")\n\nCRITICAL - IF YOU CAN\'T SEE WHAT WAS CLICKED:\n- If the blue circle is on a blank/white area → <description>Click here</description>\n- If you can\'t see any clear button, icon, or text at the click point → <description>Click here</description>\n- If the area looks empty or ambiguous → <description>Click here</description>\n- NEVER EVER make up details from context (like email subjects, names, etc.)\n- DO NOT use information from OTHER parts of the screenshot to guess what was clicked\n- DO NOT assume based on page context what the user clicked\n- ONLY describe what you can ACTUALLY SEE at the blue circle location\n- When in doubt, always use "Click here"';
-  const DEFAULT_WORKFLOW_SUMMARY_PROMPT =
-    'You are analyzing a recorded browser automation demonstration to understand the user\'s semantic intent and create a REUSABLE workflow prompt.\n\nCRITICAL RULES:\n1. The user\'s SPOKEN NARRATION is the PRIMARY source of truth - use their words to understand intent\n2. Capture SEMANTIC INTENT, not exact actions (e.g., "enter the price" not "enter 24.99")\n3. Identify DYNAMIC INPUTS that will change each time the workflow runs\n\nYour goal: Create a prompt that Claw can use to repeat this workflow with DIFFERENT inputs each time.\n\nDYNAMIC INPUT DETECTION:\n- ANY specific values the user entered (prices, names, emails, dates, quantities, etc.) are DYNAMIC\n- Replace specific values with descriptive placeholders\n- Add elicitation questions at the START of the prompt to gather these inputs\n\nFORMAT YOUR OUTPUT AS:\n<inputs>\n[List each dynamic input that needs to be collected before running the workflow]\n- Input name: Description of what this input is for\n</inputs>\n\n<prompt>\n[The reusable prompt that references the inputs and describes the workflow semantically]\n</prompt>\n\nEXAMPLES:\n\nUser recorded: Entering "24.99" in a price field, then clicking submit\nOUTPUT:\n<inputs>\n- Price: The price value to enter\n</inputs>\n<prompt>\nEnter the price in the price field and submit the form.\n</prompt>\n\nUser recorded: Searching for "flights to Paris for March 15-20"\nOUTPUT:\n<inputs>\n- Destination: Where to fly to\n- Travel dates: The departure and return dates\n</inputs>\n<prompt>\nSearch for round-trip flights to the destination for the specified travel dates.\n</prompt>\n\nUser recorded: Filling a form with "John Smith", "john@email.com", "555-1234"\nOUTPUT:\n<inputs>\n- Name: Full name for the form\n- Email: Email address\n- Phone: Phone number\n</inputs>\n<prompt>\nFill out the contact form with the provided name, email, and phone number, then submit.\n</prompt>\n\nBAD OUTPUTS (too specific - DO NOT DO THIS):\n- "Enter 24.99 in the price field" ❌\n- "Search flights to Paris for March 15-20" ❌\n- "Enter John Smith in the name field" ❌\n\nGOOD OUTPUTS (semantic and reusable):\n- "Enter the price in the price field" ✓\n- "Search for flights to the destination" ✓\n- "Enter the name in the name field" ✓\n\nRemember: The workflow should be reusable with DIFFERENT inputs each time.';
   const DEFAULT_COMPACTION_SYSTEM_PROMPT =
     "You are a helpful AI assistant tasked with summarizing browser automation conversations.";
   const DEFAULT_SCHEDULED_TASK_PROMPT =
@@ -114,8 +110,6 @@
     status: "statusPrompt",
     conversationTitle: "conversationTitlePrompt",
     shortcutName: "shortcutNamePrompt",
-    workflowStep: "workflowStepPrompt",
-    workflowSummary: "workflowSummaryPrompt",
     compactionUser: "compactionUserPrompt",
     compactionSystem: "compactionSystemPrompt",
     scheduledTask: "scheduledTaskPrompt",
@@ -489,12 +483,6 @@
       promptBuiltInShortcutNameName: "Shortcut command-name prompt",
       promptBuiltInShortcutNameHelp:
         "Used when generating a short slash-command name from a shortcut prompt.",
-      promptBuiltInWorkflowStepName: "Teach Claw step prompt",
-      promptBuiltInWorkflowStepHelp:
-        "Used while recording Teach Claw actions to describe a single browser step.",
-      promptBuiltInWorkflowSummaryName: "Teach Claw workflow prompt",
-      promptBuiltInWorkflowSummaryHelp:
-        "Used after recording Teach Claw actions to create reusable workflow instructions.",
       promptBuiltInCompactionUserName: "Conversation compaction summary prompt",
       promptBuiltInCompactionUserHelp:
         "Used as the user instruction when summarizing a long conversation. The active default may also come from the zepher_prompt feature override.",
@@ -566,7 +554,7 @@
       promptNewRule: "New rule",
       workflowTitle: "Workflow library",
       workflowSubtitle:
-        "Manage reusable workflow definitions derived from Teach Claw or handcrafted prompts. Save them locally, edit JSON directly, import or export them in bulk, and automatically mirror saved shortcuts here.",
+        "Manage reusable workflow definitions created from a page, recording, conversation, or prompt. Save them locally, edit JSON directly, import or export them in bulk, and automatically mirror saved shortcuts here.",
       workflowNew: "New workflow",
       workflowImport: "Import JSON",
       workflowExportAll: "Export all",
@@ -931,12 +919,6 @@
     }
     if (normalizedContext === "shortcutName") {
       return DEFAULT_SHORTCUT_NAME_PROMPT;
-    }
-    if (normalizedContext === "workflowStep") {
-      return DEFAULT_WORKFLOW_STEP_PROMPT;
-    }
-    if (normalizedContext === "workflowSummary") {
-      return DEFAULT_WORKFLOW_SUMMARY_PROMPT;
     }
     if (normalizedContext === "compactionSystem") {
       return DEFAULT_COMPACTION_SYSTEM_PROMPT;
@@ -6024,18 +6006,6 @@
           name: strings.promptBuiltInShortcutNameName,
           help: strings.promptBuiltInShortcutNameHelp,
           carryLabel: strings.promptBuiltInShortcutNameHelp,
-        },
-        {
-          id: "workflowStep",
-          name: strings.promptBuiltInWorkflowStepName,
-          help: strings.promptBuiltInWorkflowStepHelp,
-          carryLabel: strings.promptBuiltInWorkflowStepHelp,
-        },
-        {
-          id: "workflowSummary",
-          name: strings.promptBuiltInWorkflowSummaryName,
-          help: strings.promptBuiltInWorkflowSummaryHelp,
-          carryLabel: strings.promptBuiltInWorkflowSummaryHelp,
         },
         {
           id: "compactionUser",

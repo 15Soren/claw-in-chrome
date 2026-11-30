@@ -304,285 +304,6 @@ const G = o("user", [
     },
   ],
 ]);
-const K = ({ isOpen: a, returnTabId: r, onClose: i }) => {
-  const o = e();
-  const [c, m] = s.useState("unknown");
-  const [h, p] = s.useState(false);
-  const [u, x] = s.useState(null);
-  const [f, g] = s.useState(false);
-  const b = s.useCallback(() => {
-    g(true);
-    if (r) {
-      chrome.tabs.update(
-        r,
-        {
-          active: true,
-        },
-        () => {
-          chrome.tabs.getCurrent((e) => {
-            if (e?.id) {
-              chrome.tabs.remove(e.id);
-            }
-          });
-        },
-      );
-    } else {
-      chrome.tabs.getCurrent((e) => {
-        if (e?.id) {
-          chrome.tabs.remove(e.id);
-        }
-      });
-    }
-  }, [r]);
-  const y = s.useCallback(async () => {
-    try {
-      const e = await navigator.permissions.query({
-        name: "microphone",
-      });
-      m(e.state);
-      e.addEventListener("change", () => {
-        const t = e.state;
-        m(t);
-        if (t === "granted") {
-          b();
-        }
-      });
-    } catch (e) {
-      m("unknown");
-    }
-  }, [b]);
-  s.useEffect(() => {
-    if (a) {
-      y();
-    }
-  }, [a, y]);
-  const v = () => {
-    i();
-  };
-  if (a) {
-    return n.jsx("div", {
-      className:
-        "fixed inset-0 z-50 flex items-center justify-center bg-black/50 transition-opacity duration-200 " +
-        (f ? "opacity-0" : "opacity-100"),
-      children: n.jsxs("div", {
-        className:
-          "bg-bg-000 rounded-2xl shadow-xl max-w-md w-full mx-4 transform transition-all duration-200 " +
-          (f ? "scale-95 opacity-0" : "scale-100 opacity-100"),
-        children: [
-          n.jsxs("div", {
-            className: "flex items-center justify-between px-6 pt-6",
-            children: [
-              n.jsx("div", {
-                className: "w-8",
-              }),
-              " ",
-              n.jsx("button", {
-                onClick: v,
-                className: "p-2 rounded-lg hover:bg-bg-200 transition-colors",
-                "aria-label": o.formatMessage({
-                  defaultMessage: "Close",
-                  id: "rbrahOGMC3",
-                }),
-                children: n.jsx(l, {
-                  size: 16,
-                  className: "text-text-300",
-                }),
-              }),
-            ],
-          }),
-          n.jsxs("div", {
-            className: "px-6 pb-6 pt-2 text-center",
-            children: [
-              n.jsx("div", {
-                className:
-                  "w-16 h-16 mx-auto mb-4 rounded-full bg-brand-100/10 flex items-center justify-center",
-                children: n.jsx(d, {
-                  size: 32,
-                  weight: "fill",
-                  className: "text-brand-100",
-                }),
-              }),
-              n.jsx("h2", {
-                className: "font-xl-bold text-text-100 mb-2",
-                children: n.jsx(t, {
-                  defaultMessage: "Enable microphone access",
-                  id: "StB9n+uYO4",
-                }),
-              }),
-              n.jsx("p", {
-                className: "text-text-300 font-base mb-6",
-                children: n.jsx(t, {
-                  defaultMessage:
-                    "Claw needs microphone access to hear your voice narration while you demonstrate workflows. When prompted, select <strong>Allow while visiting the site</strong> to enable voice narration.",
-                  id: "C8CF1Igl7Q",
-                  values: {
-                    strong: (e) =>
-                      n.jsx("span", {
-                        className: "font-semibold text-text-200",
-                        children: e,
-                      }),
-                  },
-                }),
-              }),
-              c === "granted"
-                ? n.jsxs("div", {
-                    className:
-                      "mb-6 p-4 bg-success-100/10 border border-success-100/20 rounded-xl",
-                    children: [
-                      n.jsxs("div", {
-                        className:
-                          "flex items-center justify-center gap-2 text-success-100",
-                        children: [
-                          n.jsx("svg", {
-                            className: "w-5 h-5",
-                            fill: "none",
-                            strokeLinecap: "round",
-                            strokeLinejoin: "round",
-                            strokeWidth: "2",
-                            viewBox: "0 0 24 24",
-                            stroke: "currentColor",
-                            children: n.jsx("path", {
-                              d: "M5 13l4 4L19 7",
-                            }),
-                          }),
-                          n.jsx("span", {
-                            className: "font-large",
-                            children: n.jsx(t, {
-                              defaultMessage: "Microphone access granted",
-                              id: "Ymx8APRi1X",
-                            }),
-                          }),
-                        ],
-                      }),
-                      n.jsx("p", {
-                        className: "text-text-300 font-base-sm mt-2",
-                        children: n.jsx(t, {
-                          defaultMessage: "Returning to your workflow...",
-                          id: "BHzoQdwFnu",
-                        }),
-                      }),
-                    ],
-                  })
-                : c === "denied"
-                  ? n.jsx("div", {
-                      className:
-                        "mb-6 p-4 bg-danger-000/10 border border-danger-000/20 rounded-xl",
-                      children: n.jsx("p", {
-                        className: "font-base text-danger-000",
-                        children: n.jsx(t, {
-                          defaultMessage:
-                            "Microphone access was denied. You can either try again or <link>open Chrome settings</link> to enable microphone access.",
-                          id: "e2DtORRpyx",
-                          values: {
-                            link: (e) =>
-                              n.jsx("button", {
-                                onClick: () => {
-                                  const e = `chrome://settings/content/siteDetails?site=chrome-extension%3A%2F%2F${chrome.runtime.id}%2F`;
-                                  chrome.tabs.create({
-                                    url: e,
-                                  });
-                                },
-                                className: "underline hover:no-underline",
-                                children: e,
-                              }),
-                          },
-                        }),
-                      }),
-                    })
-                  : null,
-              u &&
-                n.jsx("div", {
-                  className:
-                    "mb-6 p-4 bg-danger-000/10 border border-danger-000/20 rounded-xl",
-                  children: n.jsx("p", {
-                    className: "font-base text-danger-000",
-                    children: u,
-                  }),
-                }),
-              c !== "granted" &&
-                c !== "denied" &&
-                n.jsxs("button", {
-                  onClick: async () => {
-                    p(true);
-                    x(null);
-                    try {
-                      (
-                        await navigator.mediaDevices.getUserMedia({
-                          audio: true,
-                        })
-                      )
-                        .getTracks()
-                        .forEach((e) => e.stop());
-                      if (
-                        (
-                          await navigator.permissions.query({
-                            name: "microphone",
-                          })
-                        ).state === "granted"
-                      ) {
-                        b();
-                      } else {
-                        p(false);
-                        x(
-                          'You selected "Allow this time" which doesn\'t persist. Please click the button again and select "Allow while visiting the site" to enable voice narration.',
-                        );
-                      }
-                    } catch (e) {
-                      p(false);
-                      if (e instanceof DOMException) {
-                        if (e.name === "NotAllowedError") {
-                          await y();
-                        } else if (e.name === "NotFoundError") {
-                          x(
-                            "No microphone found. Please connect a microphone and try again.",
-                          );
-                        } else {
-                          x(`Error: ${e.message}`);
-                        }
-                      } else if (e instanceof Error) {
-                        x(`Error: ${e.message}`);
-                      } else {
-                        x("An unknown error occurred");
-                      }
-                    }
-                  },
-                  disabled: h,
-                  className:
-                    "w-full px-6 py-3 bg-brand-100 text-oncolor-100 rounded-xl hover:bg-brand-100/90 transition-all font-large disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2",
-                  children: [
-                    n.jsx(d, {
-                      size: 20,
-                      weight: "fill",
-                    }),
-                    h
-                      ? n.jsx(t, {
-                          defaultMessage: "Requesting access...",
-                          id: "kDYzre2KOj",
-                        })
-                      : n.jsx(t, {
-                          defaultMessage: "Allow microphone access",
-                          id: "83itGujdwB",
-                        }),
-                  ],
-                }),
-              n.jsx("button", {
-                onClick: v,
-                className:
-                  "mt-4 text-text-300 hover:text-text-200 font-base-sm transition-colors",
-                children: n.jsx(t, {
-                  defaultMessage: "Skip for now",
-                  id: "WYzHAIKZxl",
-                }),
-              }),
-            ],
-          }),
-        ],
-      }),
-    });
-  } else {
-    return null;
-  }
-};
 const cpGithubUpdateStrings = {
   zh: {
     title: "扩展更新",
@@ -688,7 +409,6 @@ function cpGetOptionsNavStrings(e) {
 //   - #options?provider=mcp       -> MCP 子视图
 //
 // 3) 其它 query：
-//   - requestMicrophone=true / returnTabId=<number> 用于引导麦克风权限弹窗与回跳
 // ------------------------------
 const __cpOptionsSettingsTabTokenPermissions = "permissions";
 const __cpOptionsSettingsTabTokenPrompts = "prompts";
@@ -704,8 +424,6 @@ const __cpOptionsSettingsTabDefaultToken =
   __cpOptionsSettingsTabTokenPermissions;
 const __cpOptionsSettingsTabWhitelist = __cpOptionsSettingsTabTokens;
 const __cpOptionsHashParamProviderKey = "provider";
-const __cpOptionsHashParamRequestMicrophoneKey = "requestMicrophone";
-const __cpOptionsHashParamReturnTabIdKey = "returnTabId";
 const __cpOptionsHashParamTruthyValue = "true";
 const __cpOptionsHashParamProviderAliasSessions = "sessions";
 const __cpOptionsHashParamProviderAliasPrompts = "prompts";
@@ -1317,270 +1035,6 @@ const X = ({
     }),
   });
 };
-const ee = ({ analytics: a }) => {
-  const r = e();
-  const [i, o] = s.useState();
-  const [l, d] = s.useState(false);
-  const [c, m] = s.useState(null);
-  const h = s.useCallback(async () => {
-    try {
-      const e = await navigator.permissions.query({
-        name: "microphone",
-      });
-      o(e.state);
-      e.addEventListener("change", () => {
-        o(e.state);
-      });
-    } catch (e) {
-      o("unknown");
-    }
-  }, []);
-  s.useEffect(() => {
-    h();
-  }, [h]);
-  const p = () => {
-    chrome.tabs.create({
-      url: `chrome://settings/content/siteDetails?site=chrome-extension://${chrome.runtime.id}`,
-    });
-  };
-  return n.jsxs("div", {
-    className:
-      "bg-bg-100 border border-border-300 rounded-xl px-6 pt-6 pb-6 md:px-8 md:pt-8 md:pb-8",
-    children: [
-      n.jsx("h3", {
-        className: "text-text-100 font-xl-bold",
-        children: n.jsx(t, {
-          defaultMessage: "Microphone",
-          id: "cW6887Dc/X",
-        }),
-      }),
-      n.jsx("p", {
-        className: "text-text-300 font-base mt-2 mb-6",
-        children: n.jsx(t, {
-          defaultMessage:
-            "Enable microphone access to use your browser's speech-to-text functionality for voice narration during workflow recording",
-          id: "2n9PvXg1wT",
-        }),
-      }),
-      n.jsxs("div", {
-        className: "py-4",
-        children: [
-          i === undefined &&
-            n.jsx("div", {
-              className: "text-text-400 font-base-sm",
-              children: n.jsx(t, {
-                defaultMessage: "Loading permissions...",
-                id: "481hO7jC9z",
-              }),
-            }),
-          (i === "prompt" || i === "unknown") &&
-            n.jsxs("div", {
-              children: [
-                n.jsx("button", {
-                  onClick: async () => {
-                    d(true);
-                    m(null);
-                    try {
-                      (
-                        await navigator.mediaDevices.getUserMedia({
-                          audio: true,
-                        })
-                      )
-                        .getTracks()
-                        .forEach((e) => e.stop());
-                      await h();
-                      a?.track("claude_chrome.settings.microphone_enabled", {
-                        timestamp: Date.now(),
-                      });
-                    } catch (e) {
-                      if (e instanceof DOMException) {
-                        if (e.name === "NotAllowedError") {
-                          m(
-                            r.formatMessage({
-                              defaultMessage:
-                                "Permission denied. You can change this in your browser settings.",
-                              id: "ErBqL1OKdE",
-                            }),
-                          );
-                        } else if (e.name === "NotFoundError") {
-                          m(
-                            r.formatMessage({
-                              defaultMessage:
-                                "No microphone found. Please connect a microphone and try again.",
-                              id: "KAhM8UkR3A",
-                            }),
-                          );
-                        } else {
-                          m(
-                            r.formatMessage(
-                              {
-                                defaultMessage: "Error: {errorMessage}",
-                                id: "Q+J7H4sPgD",
-                              },
-                              {
-                                errorMessage: e.message,
-                              },
-                            ),
-                          );
-                        }
-                      } else if (e instanceof Error) {
-                        m(
-                          r.formatMessage(
-                            {
-                              defaultMessage: "Error: {errorMessage}",
-                              id: "Q+J7H4sPgD",
-                            },
-                            {
-                              errorMessage: e.message,
-                            },
-                          ),
-                        );
-                      } else {
-                        m(
-                          r.formatMessage({
-                            defaultMessage: "An unknown error occurred",
-                            id: "3VG8rbxa4v",
-                          }),
-                        );
-                      }
-                      await h();
-                    } finally {
-                      d(false);
-                    }
-                  },
-                  disabled: l,
-                  className:
-                    "px-6 py-2.5 bg-brand-100 text-oncolor-100 rounded-lg hover:bg-brand-100/90 transition-all font-base disabled:opacity-50 disabled:cursor-not-allowed",
-                  children: l
-                    ? n.jsx(t, {
-                        defaultMessage: "Requesting...",
-                        id: "Gma+ACm5J+",
-                      })
-                    : n.jsx(t, {
-                        defaultMessage: "Allow Microphone Access",
-                        id: "JfUPjhqwuq",
-                      }),
-                }),
-                c &&
-                  n.jsx("div", {
-                    className:
-                      "mt-3 px-4 py-3 bg-danger-000/10 border border-danger-000/20 rounded-lg",
-                    children: n.jsx("p", {
-                      className: "font-base text-danger-000",
-                      children: c,
-                    }),
-                  }),
-              ],
-            }),
-          i === "granted" &&
-            n.jsxs("div", {
-              className: "flex items-start gap-3",
-              children: [
-                n.jsx("div", {
-                  className:
-                    "flex-shrink-0 w-5 h-5 rounded-full bg-success-100 flex items-center justify-center mt-0.5",
-                  children: n.jsx("svg", {
-                    className: "w-3 h-3 text-oncolor-100",
-                    fill: "none",
-                    strokeLinecap: "round",
-                    strokeLinejoin: "round",
-                    strokeWidth: "2",
-                    viewBox: "0 0 24 24",
-                    stroke: "currentColor",
-                    children: n.jsx("path", {
-                      d: "M5 13l4 4L19 7",
-                    }),
-                  }),
-                }),
-                n.jsxs("div", {
-                  children: [
-                    n.jsx("div", {
-                      className: "font-large text-text-100",
-                      children: n.jsx(t, {
-                        defaultMessage: "Microphone access granted",
-                        id: "Ymx8APRi1X",
-                      }),
-                    }),
-                    n.jsx("div", {
-                      className: "text-text-400 font-base-sm mt-1",
-                      children: n.jsx(t, {
-                        defaultMessage:
-                          "You can now use voice narration when recording workflows. To disable, go to {chromeSettingsLink}.",
-                        id: "NSJdoMrS0C",
-                        values: {
-                          chromeSettingsLink: n.jsx("button", {
-                            onClick: p,
-                            className:
-                              "text-brand-100 hover:underline cursor-pointer",
-                            children: n.jsx(t, {
-                              defaultMessage: "Chrome settings",
-                              id: "jebWZltnsn",
-                            }),
-                          }),
-                        },
-                      }),
-                    }),
-                  ],
-                }),
-              ],
-            }),
-          i === "denied" &&
-            n.jsxs("div", {
-              className: "flex items-start gap-3",
-              children: [
-                n.jsx("div", {
-                  className:
-                    "flex-shrink-0 w-5 h-5 rounded-full bg-danger-200 flex items-center justify-center mt-0.5",
-                  children: n.jsx("svg", {
-                    className: "w-3 h-3 text-danger-000",
-                    fill: "none",
-                    strokeLinecap: "round",
-                    strokeLinejoin: "round",
-                    strokeWidth: "2",
-                    viewBox: "0 0 24 24",
-                    stroke: "currentColor",
-                    children: n.jsx("path", {
-                      d: "M6 18L18 6M6 6l12 12",
-                    }),
-                  }),
-                }),
-                n.jsxs("div", {
-                  children: [
-                    n.jsx("div", {
-                      className: "font-large text-text-100",
-                      children: n.jsx(t, {
-                        defaultMessage: "Microphone access blocked",
-                        id: "13YOiAKDfM",
-                      }),
-                    }),
-                    n.jsx("div", {
-                      className: "text-text-400 font-base-sm mt-1",
-                      children: n.jsx(t, {
-                        defaultMessage:
-                          "Microphone access has been denied. To enable, change Microphone to 'Allow' in {chromeSettingsLink}.",
-                        id: "5SGbHZD5HC",
-                        values: {
-                          chromeSettingsLink: n.jsx("button", {
-                            onClick: p,
-                            className:
-                              "text-brand-100 hover:underline cursor-pointer",
-                            children: n.jsx(t, {
-                              defaultMessage: "Chrome settings",
-                              id: "jebWZltnsn",
-                            }),
-                          }),
-                        },
-                      }),
-                    }),
-                  ],
-                }),
-              ],
-            }),
-        ],
-      }),
-    ],
-  });
-};
 const te = () => {
   const a = e();
   const [r, i] = s.useState(() => ({
@@ -1733,9 +1187,6 @@ const te = () => {
               ],
             }),
           ],
-        }),
-        n.jsx(ee, {
-          analytics: p,
         }),
         n.jsxs("div", {
           className:
@@ -2960,8 +2411,6 @@ function ce() {
   const [d, c] = s.useState(() =>
     cpGetSettingsTabFromHash(window.location.hash),
   );
-  const [m, p] = s.useState(false);
-  const [u, x] = s.useState();
   const [providerSubview, setProviderSubview] = s.useState(() =>
     cpGetOptionsSubviewFromHash(window.location.hash),
   );
@@ -3021,25 +2470,16 @@ function ce() {
       });
   }, []);
   s.useEffect(() => {
-    // 语义锚点：options 页 hash -> 状态同步入口（一级 tab、二级子视图、麦克风回跳）
+    // 语义锚点：options 页 hash -> 状态同步入口（一级 tab、二级子视图）
     const e = () => {
       const e = window.location.hash.slice(1);
       const [t, a] = e.split("?");
       const s = __cpOptionsSettingsTabWhitelist.includes(t)
         ? t
         : __cpOptionsSettingsTabDefaultToken;
-      let n;
-      let r = false;
       let i = "";
       if (a) {
         const e = new URLSearchParams(a);
-        r =
-          e.get(__cpOptionsHashParamRequestMicrophoneKey) ===
-          __cpOptionsHashParamTruthyValue;
-        const t = e.get(__cpOptionsHashParamReturnTabIdKey);
-        if (t) {
-          n = parseInt(t, 10);
-        }
         const s = String(e.get(__cpOptionsHashParamProviderKey) || "")
           .trim()
           .toLowerCase();
@@ -3065,8 +2505,6 @@ function ce() {
       return {
         tab: s,
         optionsSubview: s === __cpOptionsSettingsTabTokenOptions ? i : "",
-        requestMicrophone: r,
-        returnTabId: n,
       };
     };
     const __cpOptionsHashStateReader = e;
@@ -3074,42 +2512,26 @@ function ce() {
       const {
         tab: t,
         optionsSubview: r,
-        requestMicrophone: a,
-        returnTabId: s,
       } = __cpOptionsHashStateReader();
       __cpOptionsDebugLog("options.page.hash.parsed", {
         hash: window.location.hash,
         tab: t,
         optionsSubview: r,
-        requestMicrophone: a,
-        returnTabId: s,
       });
       c(t);
       setProviderSubview(r);
-      if (a) {
-        p(true);
-        x(s);
-      }
     };
     const {
       tab: a,
       optionsSubview: r,
-      requestMicrophone: s,
-      returnTabId: n,
     } = __cpOptionsHashStateReader();
     __cpOptionsDebugLog("options.page.hash.initial", {
       hash: window.location.hash,
       tab: a,
       optionsSubview: r,
-      requestMicrophone: s,
-      returnTabId: n,
     });
     c(a);
     setProviderSubview(r);
-    if (s) {
-      p(true);
-      x(n);
-    }
     window.addEventListener(__cpOptionsHashChangeEventName, t);
     return () => {
       window.removeEventListener(__cpOptionsHashChangeEventName, t);
@@ -3151,12 +2573,10 @@ function ce() {
     __cpOptionsDebugLog("options.page.state.tab", {
       activeTab: d,
       optionsSubview: providerSubview,
-      modalOpen: m,
-      returnTabId: u,
       hasApiKey: !!o,
       isAuthenticated: a,
     });
-  }, [d, providerSubview, m, u, o, a]);
+  }, [d, providerSubview, o, a]);
   return n.jsxs("div", {
     "data-theme": "claude",
     children: [
@@ -3297,11 +2717,6 @@ function ce() {
             ],
           }),
         ],
-      }),
-      n.jsx(K, {
-        isOpen: m,
-        returnTabId: u,
-        onClose: () => p(false),
       }),
     ],
   });

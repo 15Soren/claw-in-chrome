@@ -257,7 +257,7 @@ function testAllExplicitTabsGetThenPathsHandleStaleTabs(source) {
   const matches = source.match(/chrome\.tabs\.get\([^)]+\)\.then\(/g) || [];
   assert.equal(
     matches.length,
-    7,
+    2,
     "stale-tab audit assumes every explicit chrome.tabs.get(...).then(...) path in the sidepanel bundle is covered"
   );
 
@@ -266,41 +266,6 @@ function testAllExplicitTabsGetThenPathsHandleStaleTabs(source) {
     "chrome.tabs.get(e).then(h)",
     ".catch(e => {\n        i(\"\");\n      });",
     "tab metadata effect should already ignore stale tabs"
-  );
-
-  assertFollowedBy(
-    source,
-    "chrome.tabs.get(t).then(async t => {",
-    "}).catch(() => {\n            r(e => ({\n              ...e,\n              steps: e.steps.map(e => e.timestamp === h.timestamp ? {\n                ...e,\n                isEnhancing: false\n              } : e)\n            }));\n          });",
-    "step enhancement should clear isEnhancing when the tab turns stale"
-  );
-
-  assertFollowedBy(
-    source,
-    "chrome.tabs.get(i).then(e => {",
-    "}).catch(() => {\n        m.current = -1;\n      });",
-    "initial selector bootstrap should reset group tracking when the tab turns stale"
-  );
-
-  assertFollowedBy(
-    source,
-    "const t = e.tabId;\n      chrome.tabs.get(t).then(e => {",
-    "}).catch(() => {\n        r(e => ({\n          ...e,\n          isPaused: true\n        }));\n        l.forEach(e => {",
-    "tab activation watcher should pause and cancel selectors when the activated tab turns stale"
-  );
-
-  assertFollowedBy(
-    source,
-    "if (t.status === \"complete\" && g.current && !s.isPaused && n) {\n      chrome.tabs.get(n).then(e => {",
-    "}).catch(() => {\n        x.current.delete(n);\n      });",
-    "selector reinjection on load complete should drop stale tab bookkeeping"
-  );
-
-  assertFollowedBy(
-    source,
-    "setTimeout(() => {\n        if (g.current && !s.isPaused) {\n          chrome.tabs.get(n).then(e => {",
-    "}).catch(() => {\n            x.current.delete(n);\n          });",
-    "delayed selector reinjection should drop stale tab bookkeeping"
   );
 
   assertFollowedBy(

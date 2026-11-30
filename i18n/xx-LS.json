@@ -287,12 +287,6 @@
       "value": "Illegal goodsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "13YOiAKDfM": [
-    {
-      "type": 0,
-      "value": "Microphone access blockedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "14+jcDS33B": [
     {
       "type": 0,
@@ -541,12 +535,6 @@
       "value": "Court orderSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "2n9PvXg1wT": [
-    {
-      "type": 0,
-      "value": "Enable microphone access to use your browser's speech-to-text functionality for voice narration during workflow recordingSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "2uu7KJJCOH": [
     {
       "type": 0,
@@ -613,12 +601,6 @@
       "value": "An error occurred while trying to run the generated artifact.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "3VG8rbxa4v": [
-    {
-      "type": 0,
-      "value": "An unknown error occurredSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "3h3ag+S9Qb": [
     {
       "type": 0,
@@ -655,12 +637,6 @@
     {
       "type": 0,
       "value": "UntitledSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "3y9DGgura7": [
-    {
-      "type": 0,
-      "value": "ResumeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "4+310Bnuvz": [
@@ -799,20 +775,6 @@
     {
       "type": 0,
       "value": "Limit reached. This artifact uses Claude for responses. Try again when the message limit resets.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "5SGbHZD5HC": [
-    {
-      "type": 0,
-      "value": "Microphone access has been denied. To enable, change Microphone to 'Allow' in "
-    },
-    {
-      "type": 1,
-      "value": "chromeSettingsLink"
-    },
-    {
-      "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "5U/pkz4osv": [
@@ -979,12 +941,6 @@
       "value": "Read page (interactive)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "6pwz+Cv63v": [
-    {
-      "type": 0,
-      "value": "Record workflowSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "6x5YwESShd": [
     {
       "type": 0,
@@ -1083,18 +1039,6 @@
     {
       "type": 0,
       "value": "Allow for all chatsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "83Jawm3PD0": [
-    {
-      "type": 0,
-      "value": "Teach Claude your workflowSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "83itGujdwB": [
-    {
-      "type": 0,
-      "value": "Allow microphone accessSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "83rtGTKgfN": [
@@ -1303,12 +1247,6 @@
     {
       "type": 0,
       "value": "Pin Claude for quick accessSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "9qWxtxsjAd": [
-    {
-      "type": 0,
-      "value": "Generating shortcut...SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "9t1iivhk67": [
@@ -1545,12 +1483,6 @@
       "value": "Share the conversationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "BHzoQdwFnu": [
-    {
-      "type": 0,
-      "value": "Returning to your workflow...SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "BWpuKlRSA1": [
     {
       "type": 0,
@@ -1599,26 +1531,6 @@
     {
       "type": 0,
       "value": "System PromptSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "C8CF1Igl7Q": [
-    {
-      "type": 0,
-      "value": "Claude needs microphone access to hear your voice narration while you demonstrate workflows. When prompted, select "
-    },
-    {
-      "children": [
-        {
-          "type": 0,
-          "value": "Allow while visiting the site"
-        }
-      ],
-      "type": 8,
-      "value": "strong"
-    },
-    {
-      "type": 0,
-      "value": " to enable voice narration.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "C9scsm6HrW": [
@@ -1871,22 +1783,6 @@
       "value": "Prompt is requiredSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "ECOs1wUY9P": [
-    {
-      "children": [
-        {
-          "type": 0,
-          "value": "Enable microphone"
-        }
-      ],
-      "type": 8,
-      "value": "link"
-    },
-    {
-      "type": 0,
-      "value": " for voice narration. Recording workflow without speech.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "EIRohXEK72": [
     {
       "type": 0,
@@ -1929,12 +1825,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "ErBqL1OKdE": [
-    {
-      "type": 0,
-      "value": "Permission denied. You can change this in your browser settings.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "EsGNUZDLMi": [
@@ -2011,28 +1901,10 @@
       "value": "One or more file uploads have failed. Please try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "FKVVjBA/2e": [
-    {
-      "type": 0,
-      "value": "Turn on voice narrationSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "FMvJL9TokP": [
     {
       "type": 0,
       "value": "Unknown domainSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "FPK1O1X8S1": [
-    {
-      "type": 0,
-      "value": "Microphone permission neededSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "FWGJ6cHLeQ": [
-    {
-      "type": 0,
-      "value": "Enable your microphone to narrate as you demonstrate the workflow. Claude will learn the process and repeat it for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "FtDimnJZ6A": [
@@ -2111,12 +1983,6 @@
       "value": "Claude is working...SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "Gma+ACm5J+": [
-    {
-      "type": 0,
-      "value": "Requesting...SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "GsEWS8NyxJ": [
     {
       "type": 0,
@@ -2157,20 +2023,6 @@
     {
       "type": 0,
       "value": "ExplainSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "HLzAq2Ombw": [
-    {
-      "type": 0,
-      "value": "Steps ("
-    },
-    {
-      "type": 1,
-      "value": "count"
-    },
-    {
-      "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "HO5Vl6oXRx": [
@@ -2229,20 +2081,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "ICmjyWFB52": [
-    {
-      "type": 0,
-      "value": "\""
-    },
-    {
-      "type": 1,
-      "value": "transcript"
-    },
-    {
-      "type": 0,
-      "value": "\"SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "IFWIi9rs1t": [
@@ -2373,18 +2211,6 @@
       "value": "Test data is saved to chrome.storage.localSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "JfUPjhqwuq": [
-    {
-      "type": 0,
-      "value": "Allow Microphone AccessSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "Jiou5flQWh": [
-    {
-      "type": 0,
-      "value": "Turn off voice narrationSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "JnxkKMhrqm": [
     {
       "type": 0,
@@ -2407,12 +2233,6 @@
     {
       "type": 0,
       "value": "Approve planSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "KAhM8UkR3A": [
-    {
-      "type": 0,
-      "value": "No microphone found. Please connect a microphone and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "KBxpgB8JHb": [
@@ -2531,12 +2351,6 @@
     {
       "type": 0,
       "value": "Describe what you would like to updateSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "LcKcJVZQc7": [
-    {
-      "type": 0,
-      "value": "(click to expand)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "Li1hTENvGa": [
@@ -2719,20 +2533,6 @@
     {
       "type": 0,
       "value": "File type is not supportedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "NSJdoMrS0C": [
-    {
-      "type": 0,
-      "value": "You can now use voice narration when recording workflows. To disable, go to "
-    },
-    {
-      "type": 1,
-      "value": "chromeSettingsLink"
-    },
-    {
-      "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "NcDXiSfIPe": [
@@ -2973,20 +2773,6 @@
       "value": "Get tabsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "Q+J7H4sPgD": [
-    {
-      "type": 0,
-      "value": "Error: "
-    },
-    {
-      "type": 1,
-      "value": "errorMessage"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "Q4V+DsnBh+": [
     {
       "type": 0,
@@ -3091,12 +2877,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "QpxPqx4skB": [
-    {
-      "type": 0,
-      "value": "Start recordingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "QrihTZnk0x": [
@@ -3321,12 +3101,6 @@
     {
       "type": 0,
       "value": "DecemberSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "StB9n+uYO4": [
-    {
-      "type": 0,
-      "value": "Enable microphone accessSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "SxCvYAQUfY": [
@@ -3613,12 +3387,6 @@
       "value": "Ran an agentSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "WYzHAIKZxl": [
-    {
-      "type": 0,
-      "value": "Skip for nowSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "WqCMal/Jk2": [
     {
       "type": 0,
@@ -3725,12 +3493,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "YAeW6K6mK9": [
-    {
-      "type": 0,
-      "value": "Listening...SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "YAgYL60fLm": [
     {
       "type": 0,
@@ -3793,12 +3555,6 @@
       "value": "Metadata about tabs open in this tab groupSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "Ymx8APRi1X": [
-    {
-      "type": 0,
-      "value": "Microphone access grantedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "Yn41lcLvmg": [
     {
       "type": 0,
@@ -3821,12 +3577,6 @@
     {
       "type": 0,
       "value": "Get notified when tasks complete or need your inputSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "Yxxj6rmlSW": [
-    {
-      "type": 0,
-      "value": "Toggle voice narrationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "Z2VDyqOU0z": [
@@ -3881,12 +3631,6 @@
     {
       "type": 0,
       "value": "No tasks yetSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "ZpE0fwR7on": [
-    {
-      "type": 0,
-      "value": "Save as Teach ClaudeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "ZpQ6usVWqj": [
@@ -4013,12 +3757,6 @@
     {
       "type": 0,
       "value": "ContinueSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "afNc7fLowL": [
-    {
-      "type": 0,
-      "value": "Enable microphoneSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "ahcT/xfBaf": [
@@ -4199,22 +3937,10 @@
       "value": "Open external linkSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "cW6887Dc/X": [
-    {
-      "type": 0,
-      "value": "MicrophoneSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "cXAlMRerxW": [
     {
       "type": 0,
       "value": "ScheduledSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "cXTNE0Hbj4": [
-    {
-      "type": 0,
-      "value": "Teach ClaudeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "caw/dieQFJ": [
@@ -4377,26 +4103,6 @@
     {
       "type": 0,
       "value": "Select modelSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "e2DtORRpyx": [
-    {
-      "type": 0,
-      "value": "Microphone access was denied. You can either try again or "
-    },
-    {
-      "children": [
-        {
-          "type": 0,
-          "value": "open Chrome settings"
-        }
-      ],
-      "type": 8,
-      "value": "link"
-    },
-    {
-      "type": 0,
-      "value": " to enable microphone access.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "e6uhP1Ta9X": [
@@ -4865,12 +4571,6 @@
       "value": "New note...SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "i5E6OW65QG": [
-    {
-      "type": 0,
-      "value": "Voice narration pausedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "iDpNOkVmEn": [
     {
       "type": 0,
@@ -4895,20 +4595,6 @@
     {
       "type": 0,
       "value": "Conversation compactedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "iTW/IIP3mS": [
-    {
-      "type": 0,
-      "value": "Tab "
-    },
-    {
-      "type": 1,
-      "value": "tabId"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "iWKE8shLIt": [
@@ -5019,12 +4705,6 @@
       "value": "Click to capture screen or drag to select an areaSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "jebWZltnsn": [
-    {
-      "type": 0,
-      "value": "Chrome settingsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "jogSA3tQ8x": [
     {
       "type": 0,
@@ -5073,12 +4753,6 @@
     {
       "type": 0,
       "value": "Download fileSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "kDYzre2KOj": [
-    {
-      "type": 0,
-      "value": "Requesting access...SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "kDcz4TuVQh": [
@@ -5229,12 +4903,6 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "lbjPYg5eW9": [
-    {
-      "type": 0,
-      "value": "Go through the steps as if you're teaching a new teammate. Claude will learn the process and repeat it for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "ls2O3RKjqV": [
     {
       "type": 0,
@@ -5359,12 +5027,6 @@
     {
       "type": 0,
       "value": "Toggle edit modeSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "nmpevlUATU": [
-    {
-      "type": 0,
-      "value": "DiscardSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "npmO1c1YO3": [
@@ -5995,12 +5657,6 @@
       "value": "Edited a notebookSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "tFFMkFDBMO": [
-    {
-      "type": 0,
-      "value": "PauseSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "tI3ocabFQo": [
     {
       "type": 0,
@@ -6219,12 +5875,6 @@
     {
       "type": 0,
       "value": "Trademark infringementSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "vjsFq8zg2Y": [
-    {
-      "type": 0,
-      "value": "Click through your task to record each stepSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "vlKhIlKczK": [
@@ -6613,12 +6263,6 @@
     {
       "type": 0,
       "value": " upload failed. Please try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "yq8mEk+Hev": [
-    {
-      "type": 0,
-      "value": "Voice narration activeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "ysZbg4a2QH": [

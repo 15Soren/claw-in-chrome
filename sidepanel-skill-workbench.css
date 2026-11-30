@@ -1,0 +1,1446 @@
+/*
+ * Claw Sidepanel Skill References & Recording/Workflow Workbench Styles
+ * Scoped exclusively to .claw-skill-* workbench and reference elements.
+ * Companion to sidepanel-skills.css; reuses Claw theme CSS variables
+ * ([data-theme="claude"|"console"] & [data-mode="light"|"dark"]) and
+ * .claw-skill-popover positioning custom properties (--claw-skill-left/bottom/width).
+ */
+
+/* ==========================================================================
+ * 1. Skill References (Composer tray & reused inline/block in chat bubbles)
+ * ========================================================================== */
+
+.claw-skill-references {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  margin: 6px 0 0;
+  padding: 0;
+  font-family: var(--font-ui);
+}
+
+.claw-skill-references:empty {
+  display: none;
+}
+
+.claw-skill-references:first-child {
+  margin-top: 0;
+}
+
+.items-end > .claw-skill-references {
+  justify-content: flex-end;
+}
+
+/* Composer tray: aligned to the input's 16px horizontal rhythm with balanced vertical spacing */
+[data-chat-input-container] .claw-skill-references {
+  gap: 6px;
+  margin: 0;
+  padding: 12px 16px 0;
+  max-height: 84px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border-300) / 0.24) transparent;
+}
+
+[data-chat-input-container] .claw-skill-references + .overflow-hidden > div {
+  padding-top: 10px;
+}
+
+.claw-skill-reference {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 22px;
+  padding: 0 7px;
+  margin: 0;
+  border: 1px solid hsl(var(--border-300) / 0.16);
+  border-radius: 7px;
+  background: hsl(var(--bg-200) / 0.85);
+  color: hsl(var(--text-200));
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  box-sizing: border-box;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+[data-chat-input-container] .claw-skill-reference {
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: hsl(var(--bg-100));
+  color: hsl(var(--text-100));
+  font-size: 12px;
+}
+
+.claw-skill-reference:has(> button),
+[data-chat-input-container] .claw-skill-reference:has(> button) {
+  padding-right: 4px;
+}
+
+.claw-skill-reference:hover {
+  border-color: hsl(var(--border-200) / 0.28);
+  background: hsl(var(--bg-200));
+  color: hsl(var(--text-100));
+}
+
+.claw-skill-reference-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: hsl(var(--text-400));
+  transition: color 0.14s ease;
+}
+
+.claw-skill-reference-icon svg {
+  display: block;
+}
+
+.claw-skill-reference:hover .claw-skill-reference-icon {
+  color: hsl(var(--text-200));
+}
+
+.claw-skill-reference-label,
+.claw-skill-reference > span:not(.claw-skill-reference-icon) {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: min(190px, 100%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.claw-skill-reference button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: hsl(var(--text-400));
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease,
+    transform 0.1s ease;
+}
+
+.claw-skill-reference button svg {
+  display: block;
+  width: 11px;
+  height: 11px;
+  flex: 0 0 auto;
+}
+
+.claw-skill-reference button:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: hsl(var(--border-300) / 0.12);
+  color: hsl(var(--text-100));
+}
+
+.claw-skill-reference button:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.92);
+  background: hsl(var(--border-300) / 0.2);
+}
+
+.claw-skill-reference button:focus-visible {
+  outline: 2px solid hsl(var(--accent-100));
+  outline-offset: 1px;
+}
+
+.claw-skill-reference button:disabled,
+.claw-skill-reference button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Reused .claw-skill-reference inside user chat bubbles (bg-bg-300 surface) */
+.bg-bg-300 .claw-skill-references {
+  margin: 0 0 6px;
+  gap: 5px;
+}
+
+.bg-bg-300 .claw-skill-references:only-child {
+  margin-bottom: 0;
+}
+
+.bg-bg-300 .claw-skill-reference {
+  background: hsl(var(--bg-000) / 0.72);
+  border-color: hsl(var(--border-300) / 0.18);
+  color: hsl(var(--text-100));
+}
+
+.bg-bg-300 .claw-skill-reference:hover {
+  background: hsl(var(--bg-000) / 0.9);
+  border-color: hsl(var(--border-200) / 0.3);
+}
+
+[data-mode="dark"] .claw-skill-reference,
+[data-theme="console"] .claw-skill-reference {
+  border-color: hsl(var(--border-300) / 0.15);
+  background: hsl(var(--text-100) / 0.055);
+  color: hsl(var(--text-200));
+}
+
+[data-mode="dark"] [data-chat-input-container] .claw-skill-reference,
+[data-theme="console"] [data-chat-input-container] .claw-skill-reference {
+  border-color: hsl(var(--border-300) / 0.16);
+  background: hsl(var(--text-100) / 0.065);
+  color: hsl(var(--text-100));
+}
+
+[data-mode="dark"] .claw-skill-reference:hover,
+[data-theme="console"] .claw-skill-reference:hover {
+  border-color: hsl(var(--border-200) / 0.26);
+  background: hsl(var(--text-100) / 0.11);
+  color: hsl(var(--text-000));
+}
+
+[data-mode="dark"] .claw-skill-reference button:hover:not(:disabled):not([aria-disabled="true"]),
+[data-theme="console"] .claw-skill-reference button:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: hsl(var(--text-100) / 0.12);
+  color: hsl(var(--text-000));
+}
+
+[data-mode="dark"] .claw-skill-reference button:active:not(:disabled):not([aria-disabled="true"]),
+[data-theme="console"] .claw-skill-reference button:active:not(:disabled):not([aria-disabled="true"]) {
+  background: hsl(var(--text-100) / 0.18);
+}
+
+[data-mode="dark"] .bg-bg-300 .claw-skill-reference,
+[data-theme="console"] .bg-bg-300 .claw-skill-reference {
+  background: hsl(var(--text-100) / 0.07);
+  border-color: hsl(var(--border-300) / 0.18);
+  color: hsl(var(--text-100));
+}
+
+[data-mode="dark"] .bg-bg-300 .claw-skill-reference:hover,
+[data-theme="console"] .bg-bg-300 .claw-skill-reference:hover {
+  background: hsl(var(--text-100) / 0.12);
+  border-color: hsl(var(--border-200) / 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode="light"]) .claw-skill-reference {
+    border-color: hsl(var(--border-300) / 0.15);
+    background: hsl(var(--text-100) / 0.055);
+    color: hsl(var(--text-200));
+  }
+
+  :root:not([data-mode="light"]) [data-chat-input-container] .claw-skill-reference {
+    border-color: hsl(var(--border-300) / 0.16);
+    background: hsl(var(--text-100) / 0.065);
+    color: hsl(var(--text-100));
+  }
+
+  :root:not([data-mode="light"]) .claw-skill-reference:hover {
+    border-color: hsl(var(--border-200) / 0.26);
+    background: hsl(var(--text-100) / 0.11);
+    color: hsl(var(--text-000));
+  }
+
+  :root:not([data-mode="light"]) .claw-skill-reference button:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: hsl(var(--text-100) / 0.12);
+    color: hsl(var(--text-000));
+  }
+
+  :root:not([data-mode="light"]) .bg-bg-300 .claw-skill-reference {
+    background: hsl(var(--text-100) / 0.07);
+    border-color: hsl(var(--border-300) / 0.18);
+    color: hsl(var(--text-100));
+  }
+}
+
+/* ==========================================================================
+ * 2. Skill Recording & Workflow Workbench Popover
+ *    Native popover; reuses .claw-skill-popover positioning variables.
+ * ========================================================================== */
+
+.claw-skill-workbench,
+.claw-skill-popover.claw-skill-workbench {
+  position: fixed;
+  inset: auto;
+  top: auto;
+  right: auto;
+  left: var(--claw-skill-left, 12px);
+  bottom: var(--claw-skill-bottom, 64px);
+  margin: 0;
+  width: min(var(--claw-skill-width, 320px), calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  min-width: min(232px, calc(100vw - 16px));
+  max-height: min(520px, calc(100vh - var(--claw-skill-bottom, 64px) - 12px));
+  max-height: min(520px, calc(100dvh - var(--claw-skill-bottom, 64px) - 12px));
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid hsl(var(--border-200) / 0.26);
+  border-radius: 16px;
+  background: hsl(var(--bg-000));
+  color: hsl(var(--text-100));
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow:
+    0 12px 32px hsl(var(--always-black) / 0.13),
+    0 2px 8px hsl(var(--always-black) / 0.06);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border-300) / 0.28) transparent;
+}
+
+.claw-skill-workbench::backdrop {
+  background: transparent;
+}
+
+.claw-skill-workbench:not(:popover-open) {
+  display: none;
+}
+
+.claw-skill-workbench:popover-open,
+.claw-skill-popover.claw-skill-workbench:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: claw-workbench-in 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.claw-skill-workbench *,
+.claw-skill-workbench *::before,
+.claw-skill-workbench *::after {
+  box-sizing: border-box;
+}
+
+.claw-skill-workbench [hidden] {
+  display: none !important;
+}
+
+.claw-skill-workbench form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+}
+
+.claw-skill-workbench::-webkit-scrollbar,
+.claw-skill-timeline::-webkit-scrollbar {
+  width: 7px;
+}
+
+.claw-skill-workbench::-webkit-scrollbar-track,
+.claw-skill-timeline::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.claw-skill-workbench::-webkit-scrollbar-thumb,
+.claw-skill-timeline::-webkit-scrollbar-thumb {
+  background: hsl(var(--border-300) / 0.24);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+
+.claw-skill-workbench::-webkit-scrollbar-thumb:hover,
+.claw-skill-timeline::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--border-300) / 0.4);
+  background-clip: padding-box;
+}
+
+[data-mode="dark"] .claw-skill-workbench,
+[data-mode="dark"] .claw-skill-popover.claw-skill-workbench,
+[data-theme="console"] .claw-skill-workbench,
+[data-theme="console"] .claw-skill-popover.claw-skill-workbench {
+  border-color: hsl(var(--border-200) / 0.18);
+  box-shadow:
+    0 16px 40px hsl(var(--always-black) / 0.46),
+    0 2px 10px hsl(var(--always-black) / 0.28);
+  scrollbar-color: hsl(var(--border-300) / 0.32) transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode="light"]) .claw-skill-workbench,
+  :root:not([data-mode="light"]) .claw-skill-popover.claw-skill-workbench {
+    border-color: hsl(var(--border-200) / 0.18);
+    box-shadow:
+      0 16px 40px hsl(var(--always-black) / 0.46),
+      0 2px 10px hsl(var(--always-black) / 0.28);
+    scrollbar-color: hsl(var(--border-300) / 0.32) transparent;
+  }
+}
+
+/* Phase-level surface accent on workbench frame */
+.claw-skill-workbench[data-phase="recording"] {
+  border-color: hsl(var(--danger-100) / 0.36);
+}
+
+.claw-skill-workbench[data-phase="processing"] {
+  border-color: hsl(var(--brand-100) / 0.36);
+}
+
+.claw-skill-workbench[data-phase="review"] {
+  border-color: hsl(var(--border-200) / 0.26);
+}
+
+[data-mode="dark"] .claw-skill-workbench[data-phase="recording"],
+[data-theme="console"] .claw-skill-workbench[data-phase="recording"] {
+  border-color: hsl(var(--danger-100) / 0.44);
+}
+
+[data-mode="dark"] .claw-skill-workbench[data-phase="processing"],
+[data-theme="console"] .claw-skill-workbench[data-phase="processing"] {
+  border-color: hsl(var(--brand-100) / 0.42);
+}
+
+[data-mode="dark"] .claw-skill-workbench[data-phase="review"],
+[data-theme="console"] .claw-skill-workbench[data-phase="review"] {
+  border-color: hsl(var(--border-200) / 0.18);
+}
+
+@keyframes claw-workbench-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+ * 3. Workbench Header
+ * ========================================================================== */
+
+.claw-skill-workbench-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0 2px 8px;
+  border-bottom: 1px solid hsl(var(--border-300) / 0.14);
+}
+
+.claw-skill-workbench-header h1,
+.claw-skill-workbench-header h2,
+.claw-skill-workbench-header h3,
+.claw-skill-workbench-header .claw-skill-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: hsl(var(--text-100));
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.claw-skill-workbench-header p {
+  flex: 1 0 100%;
+  min-width: 0;
+  margin: 0;
+  color: hsl(var(--text-400));
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+ * 4. Recording / Phase Status Indicator
+ * ========================================================================== */
+
+.claw-skill-recording-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid hsl(var(--border-300) / 0.16);
+  border-radius: 10px;
+  background: hsl(var(--bg-100));
+  color: hsl(var(--text-200));
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.claw-skill-recording-indicator:empty {
+  display: none;
+}
+
+/* Compact pill form when placed inside .claw-skill-workbench-header */
+.claw-skill-workbench-header .claw-skill-recording-indicator {
+  display: inline-flex;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.claw-skill-recording-indicator strong {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* Automatic status glyph when no custom SVG icon is provided */
+.claw-skill-recording-indicator:not(:has(svg))::before {
+  content: "";
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: hsl(var(--text-400));
+}
+
+.claw-skill-workbench-header .claw-skill-recording-indicator:not(:has(svg))::before {
+  width: 7px;
+  height: 7px;
+}
+
+/* Phase: recording (live crimson pulse) */
+.claw-skill-workbench[data-phase="recording"] .claw-skill-recording-indicator {
+  border-color: hsl(var(--danger-100) / 0.34);
+  background: hsl(var(--danger-900));
+  color: hsl(var(--danger-000));
+}
+
+.claw-skill-workbench[data-phase="recording"]
+  .claw-skill-recording-indicator:not(:has(svg))::before {
+  background: hsl(var(--danger-100));
+  box-shadow: 0 0 0 0 hsl(var(--danger-100) / 0.45);
+  animation: claw-workbench-live-pulse 1.6s ease-in-out infinite;
+}
+
+[data-mode="dark"] .claw-skill-workbench[data-phase="recording"] .claw-skill-recording-indicator,
+[data-theme="console"] .claw-skill-workbench[data-phase="recording"] .claw-skill-recording-indicator {
+  border-color: hsl(var(--danger-100) / 0.42);
+  background: hsl(var(--danger-900) / 0.72);
+  color: hsl(var(--danger-000));
+}
+
+/* Phase: processing (warm terracotta spinner & gentle activity) */
+.claw-skill-workbench[data-phase="processing"] .claw-skill-recording-indicator {
+  border-color: hsl(var(--brand-100) / 0.3);
+  background: hsl(var(--brand-100) / 0.1);
+  color: hsl(var(--text-100));
+}
+
+.claw-skill-workbench[data-phase="processing"]
+  .claw-skill-recording-indicator:not(:has(svg))::before {
+  width: 11px;
+  height: 11px;
+  background: transparent;
+  border: 1.75px solid hsl(var(--brand-100) / 0.24);
+  border-top-color: hsl(var(--brand-100));
+  animation: claw-workbench-spin 0.8s linear infinite;
+}
+
+[data-mode="dark"] .claw-skill-workbench[data-phase="processing"] .claw-skill-recording-indicator,
+[data-theme="console"] .claw-skill-workbench[data-phase="processing"] .claw-skill-recording-indicator {
+  border-color: hsl(var(--brand-100) / 0.36);
+  background: hsl(var(--brand-100) / 0.14);
+}
+
+/* Phase: review (calm ready state) */
+.claw-skill-workbench[data-phase="review"] .claw-skill-recording-indicator {
+  border-color: hsl(var(--success-100) / 0.28);
+  background: hsl(var(--success-900) / 0.78);
+  color: hsl(var(--success-000));
+}
+
+.claw-skill-workbench[data-phase="review"]
+  .claw-skill-recording-indicator:not(:has(svg))::before {
+  width: 7px;
+  height: 7px;
+  background: hsl(var(--success-100));
+}
+
+[data-mode="dark"] .claw-skill-workbench[data-phase="review"] .claw-skill-recording-indicator,
+[data-theme="console"] .claw-skill-workbench[data-phase="review"] .claw-skill-recording-indicator {
+  border-color: hsl(var(--success-100) / 0.36);
+  background: hsl(var(--success-900) / 0.72);
+}
+
+@keyframes claw-workbench-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 hsl(var(--danger-100) / 0.42);
+  }
+  50% {
+    opacity: 0.75;
+    box-shadow: 0 0 0 4px hsl(var(--danger-100) / 0.08);
+  }
+}
+
+@keyframes claw-workbench-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+ * 5. Step Timeline (<ol class="claw-skill-timeline">)
+ * ========================================================================== */
+
+.claw-skill-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-height: 248px;
+  margin: 0;
+  padding: 0 2px 0 0;
+  list-style: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border-300) / 0.28) transparent;
+}
+
+.claw-skill-timeline:empty {
+  display: none;
+}
+
+.claw-skill-workbench[data-phase="recording"] .claw-skill-timeline {
+  max-height: 268px;
+}
+
+.claw-skill-workbench[data-phase="processing"] .claw-skill-timeline {
+  max-height: 220px;
+  opacity: 0.74;
+}
+
+.claw-skill-workbench[data-phase="review"] .claw-skill-timeline {
+  max-height: 196px;
+}
+
+/* Individual step card (<li class="claw-skill-step">) */
+.claw-skill-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "order copy remove";
+  align-items: start;
+  column-gap: 8px;
+  row-gap: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 9px;
+  border: 1px solid hsl(var(--border-300) / 0.14);
+  border-radius: 11px;
+  background: hsl(var(--bg-100));
+  color: hsl(var(--text-100));
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    opacity 0.14s ease;
+}
+
+.claw-skill-step:hover {
+  border-color: hsl(var(--border-200) / 0.28);
+  background: hsl(var(--bg-200) / 0.65);
+}
+
+/* Adapt grid smoothly when a step contains a direct screenshot or screenshot wrapper */
+.claw-skill-step:has(> .claw-skill-step-image),
+.claw-skill-step:has(> :not(.claw-skill-step-copy) > .claw-skill-step-image) {
+  grid-template-areas:
+    "order copy remove"
+    ".     media media";
+  row-gap: 8px;
+}
+
+/* Collapse trailing column cleanly when step has no remove button */
+.claw-skill-step:not(:has(> .claw-skill-step-remove)) {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "order copy";
+}
+
+.claw-skill-step:not(:has(> .claw-skill-step-remove)):has(> .claw-skill-step-image),
+.claw-skill-step:not(:has(> .claw-skill-step-remove)):has(
+    > :not(.claw-skill-step-copy) > .claw-skill-step-image
+  ) {
+  grid-template-areas:
+    "order copy"
+    ".     media";
+  row-gap: 8px;
+}
+
+.claw-skill-workbench[data-phase="recording"] .claw-skill-step {
+  animation: claw-workbench-step-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-mode="dark"] .claw-skill-step,
+[data-theme="console"] .claw-skill-step {
+  border-color: hsl(var(--border-300) / 0.14);
+  background: hsl(var(--text-100) / 0.04);
+}
+
+[data-mode="dark"] .claw-skill-step:hover,
+[data-theme="console"] .claw-skill-step:hover {
+  border-color: hsl(var(--border-200) / 0.26);
+  background: hsl(var(--text-100) / 0.075);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode="light"]) .claw-skill-step {
+    border-color: hsl(var(--border-300) / 0.14);
+    background: hsl(var(--text-100) / 0.04);
+  }
+
+  :root:not([data-mode="light"]) .claw-skill-step:hover {
+    border-color: hsl(var(--border-200) / 0.26);
+    background: hsl(var(--text-100) / 0.075);
+  }
+}
+
+@keyframes claw-workbench-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Step order badge (<span class="claw-skill-step-order">) */
+.claw-skill-step-order {
+  grid-area: order;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 1px solid hsl(var(--border-300) / 0.16);
+  border-radius: 6px;
+  background: hsl(var(--bg-000));
+  color: hsl(var(--text-300));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  user-select: none;
+}
+
+/* Highlight latest recorded step during live recording */
+.claw-skill-workbench[data-phase="recording"]
+  .claw-skill-step:last-child
+  .claw-skill-step-order {
+  border-color: hsl(var(--brand-100) / 0.42);
+  background: hsl(var(--brand-100) / 0.12);
+  color: hsl(var(--brand-000));
+}
+
+[data-mode="dark"] .claw-skill-step-order,
+[data-theme="console"] .claw-skill-step-order {
+  border-color: hsl(var(--border-300) / 0.18);
+  background: hsl(var(--text-100) / 0.07);
+  color: hsl(var(--text-200));
+}
+
+[data-mode="dark"]
+  .claw-skill-workbench[data-phase="recording"]
+  .claw-skill-step:last-child
+  .claw-skill-step-order,
+[data-theme="console"]
+  .claw-skill-workbench[data-phase="recording"]
+  .claw-skill-step:last-child
+  .claw-skill-step-order {
+  border-color: hsl(var(--brand-100) / 0.5);
+  background: hsl(var(--brand-100) / 0.2);
+  color: hsl(var(--brand-100));
+}
+
+/* Step copy container */
+.claw-skill-step-copy {
+  grid-area: copy;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 2px;
+  color: hsl(var(--text-100));
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 450;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.claw-skill-step-copy p {
+  margin: 0;
+}
+
+.claw-skill-step-copy small,
+.claw-skill-step-copy p + p {
+  color: hsl(var(--text-400));
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.claw-skill-step-copy code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: hsl(var(--bg-200));
+  color: hsl(var(--text-200));
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.claw-skill-step-copy input,
+.claw-skill-step-copy textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 7px;
+  border: 1px solid hsl(var(--border-300) / 0.22);
+  border-radius: 7px;
+  background: hsl(var(--bg-000));
+  color: hsl(var(--text-100));
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 450;
+  line-height: 1.42;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.claw-skill-step-copy textarea {
+  min-height: 44px;
+  resize: vertical;
+}
+
+.claw-skill-step-copy input:focus,
+.claw-skill-step-copy input:focus-visible,
+.claw-skill-step-copy textarea:focus,
+.claw-skill-step-copy textarea:focus-visible {
+  outline: none;
+  border-color: hsl(var(--brand-100) / 0.78);
+  box-shadow: 0 0 0 2px hsl(var(--brand-100) / 0.16);
+}
+
+/* Step screenshot thumbnail (<img class="claw-skill-step-image">) */
+.claw-skill-step > .claw-skill-step-image,
+.claw-skill-step > :not(.claw-skill-step-copy):has(> .claw-skill-step-image) {
+  grid-area: media;
+  justify-self: start;
+  max-width: 100%;
+}
+
+.claw-skill-step-copy .claw-skill-step-image {
+  margin-top: 6px;
+}
+
+.claw-skill-step-image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 112px;
+  object-fit: contain;
+  border: 1px solid hsl(var(--border-300) / 0.18);
+  border-radius: 8px;
+  background: hsl(var(--bg-200));
+}
+
+.claw-skill-step > button:has(> .claw-skill-step-image) {
+  display: inline-flex;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.claw-skill-step > button:has(> .claw-skill-step-image):focus-visible {
+  outline: 2px solid hsl(var(--accent-100));
+  outline-offset: 2px;
+}
+
+[data-mode="dark"] .claw-skill-step-image,
+[data-theme="console"] .claw-skill-step-image {
+  border-color: hsl(var(--border-300) / 0.2);
+  background: hsl(var(--bg-200));
+}
+
+/* Step remove button (<button class="claw-skill-step-remove">) */
+.claw-skill-step-remove {
+  grid-area: remove;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: hsl(var(--text-400));
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease,
+    transform 0.1s ease;
+}
+
+.claw-skill-step-remove svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+}
+
+.claw-skill-step-remove:hover:not(:disabled):not([aria-disabled="true"]) {
+  border-color: hsl(var(--danger-100) / 0.32);
+  background: hsl(var(--danger-900));
+  color: hsl(var(--danger-000));
+}
+
+.claw-skill-step-remove:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.94);
+  background: hsl(var(--danger-100) / 0.22);
+}
+
+.claw-skill-step-remove:focus-visible {
+  outline: 2px solid hsl(var(--accent-100));
+  outline-offset: 1px;
+}
+
+.claw-skill-step-remove:disabled,
+.claw-skill-step-remove[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+[data-mode="dark"] .claw-skill-step-remove:hover:not(:disabled):not([aria-disabled="true"]),
+[data-theme="console"] .claw-skill-step-remove:hover:not(:disabled):not([aria-disabled="true"]) {
+  border-color: hsl(var(--danger-100) / 0.42);
+  background: hsl(var(--danger-900) / 0.85);
+}
+
+/* ==========================================================================
+ * 6. Workflow Fields (label / input / textarea in review & processing)
+ * ========================================================================== */
+
+.claw-skill-workflow-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  transition: opacity 0.16s ease;
+}
+
+.claw-skill-workflow-fields:empty {
+  display: none;
+}
+
+.claw-skill-timeline + .claw-skill-workflow-fields {
+  padding-top: 8px;
+  border-top: 1px solid hsl(var(--border-300) / 0.14);
+}
+
+.claw-skill-workbench[data-phase="processing"] .claw-skill-workflow-fields {
+  opacity: 0.68;
+}
+
+.claw-skill-workflow-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  color: hsl(var(--text-200));
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.claw-skill-workflow-fields input,
+.claw-skill-workflow-fields textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid hsl(var(--border-300) / 0.22);
+  border-radius: 10px;
+  background: hsl(var(--bg-100));
+  color: hsl(var(--text-100));
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+  appearance: none;
+  -webkit-appearance: none;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.claw-skill-workflow-fields textarea {
+  min-height: 82px;
+  max-height: 184px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.claw-skill-workflow-fields input::placeholder,
+.claw-skill-workflow-fields textarea::placeholder {
+  color: hsl(var(--text-400));
+}
+
+.claw-skill-workflow-fields input:hover:not(:disabled):not([readonly]),
+.claw-skill-workflow-fields textarea:hover:not(:disabled):not([readonly]) {
+  border-color: hsl(var(--border-200) / 0.36);
+}
+
+.claw-skill-workflow-fields input:focus,
+.claw-skill-workflow-fields input:focus-visible,
+.claw-skill-workflow-fields textarea:focus,
+.claw-skill-workflow-fields textarea:focus-visible {
+  outline: none;
+  border-color: hsl(var(--brand-100) / 0.78);
+  background: hsl(var(--bg-000));
+  box-shadow: 0 0 0 3px hsl(var(--brand-100) / 0.16);
+}
+
+.claw-skill-workflow-fields input[aria-invalid="true"],
+.claw-skill-workflow-fields textarea[aria-invalid="true"] {
+  border-color: hsl(var(--danger-100) / 0.72);
+}
+
+.claw-skill-workflow-fields input[aria-invalid="true"]:focus,
+.claw-skill-workflow-fields textarea[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px hsl(var(--danger-100) / 0.18);
+}
+
+.claw-skill-workflow-fields input:disabled,
+.claw-skill-workflow-fields textarea:disabled,
+.claw-skill-workflow-fields input[readonly],
+.claw-skill-workflow-fields textarea[readonly] {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+ * 7. Workbench Actions Bar
+ * ========================================================================== */
+
+.claw-skill-workbench-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-width: 0;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid hsl(var(--border-300) / 0.14);
+}
+
+.claw-skill-workbench-actions:empty {
+  display: none;
+}
+
+/* Compact inline actions when placed inside .claw-skill-workbench-header */
+.claw-skill-workbench-header .claw-skill-workbench-actions {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.claw-skill-workbench-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 11px;
+  margin: 0;
+  border: 1px solid hsl(var(--border-300) / 0.2);
+  border-radius: 9px;
+  background: hsl(var(--bg-100));
+  color: hsl(var(--text-200));
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease,
+    opacity 0.14s ease,
+    transform 0.12s ease;
+}
+
+.claw-skill-workbench-actions button svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.claw-skill-workbench-actions button:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: hsl(var(--bg-200));
+  border-color: hsl(var(--border-200) / 0.34);
+  color: hsl(var(--text-100));
+}
+
+.claw-skill-workbench-actions button:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+
+.claw-skill-workbench-actions button:focus-visible {
+  outline: 2px solid hsl(var(--accent-100));
+  outline-offset: 2px;
+}
+
+.claw-skill-workbench-actions button:disabled,
+.claw-skill-workbench-actions button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.claw-skill-workbench-actions button[aria-busy="true"] {
+  cursor: progress;
+}
+
+[data-mode="dark"] .claw-skill-workbench-actions button,
+[data-theme="console"] .claw-skill-workbench-actions button {
+  background: hsl(var(--text-100) / 0.08);
+  border-color: hsl(var(--border-300) / 0.18);
+  color: hsl(var(--text-100));
+}
+
+[data-mode="dark"]
+  .claw-skill-workbench-actions
+  button:hover:not(:disabled):not([aria-disabled="true"]),
+[data-theme="console"]
+  .claw-skill-workbench-actions
+  button:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: hsl(var(--text-100) / 0.14);
+  border-color: hsl(var(--border-200) / 0.3);
+}
+
+/* Primary workbench CTA (reuses .claw-skill-primary or submit / data-variant) */
+.claw-skill-workbench-actions button.claw-skill-primary,
+.claw-skill-workbench-actions button[type="submit"],
+.claw-skill-workbench-actions button[data-variant="primary"] {
+  border-color: transparent;
+  background: hsl(var(--text-100));
+  color: hsl(var(--bg-000));
+  font-weight: 560;
+}
+
+.claw-skill-workbench-actions
+  button.claw-skill-primary:hover:not(:disabled):not([aria-disabled="true"]),
+.claw-skill-workbench-actions
+  button[type="submit"]:hover:not(:disabled):not([aria-disabled="true"]),
+.claw-skill-workbench-actions
+  button[data-variant="primary"]:hover:not(:disabled):not([aria-disabled="true"]) {
+  border-color: transparent;
+  background: hsl(var(--text-200));
+  color: hsl(var(--bg-000));
+}
+
+[data-mode="dark"] .claw-skill-workbench-actions button.claw-skill-primary,
+[data-mode="dark"] .claw-skill-workbench-actions button[type="submit"],
+[data-mode="dark"] .claw-skill-workbench-actions button[data-variant="primary"],
+[data-theme="console"] .claw-skill-workbench-actions button.claw-skill-primary,
+[data-theme="console"] .claw-skill-workbench-actions button[type="submit"],
+[data-theme="console"] .claw-skill-workbench-actions button[data-variant="primary"] {
+  border-color: transparent;
+  background: hsl(var(--text-100));
+  color: hsl(var(--bg-200));
+}
+
+[data-mode="dark"]
+  .claw-skill-workbench-actions
+  button.claw-skill-primary:hover:not(:disabled):not([aria-disabled="true"]),
+[data-mode="dark"]
+  .claw-skill-workbench-actions
+  button[type="submit"]:hover:not(:disabled):not([aria-disabled="true"]),
+[data-mode="dark"]
+  .claw-skill-workbench-actions
+  button[data-variant="primary"]:hover:not(:disabled):not([aria-disabled="true"]),
+[data-theme="console"]
+  .claw-skill-workbench-actions
+  button.claw-skill-primary:hover:not(:disabled):not([aria-disabled="true"]),
+[data-theme="console"]
+  .claw-skill-workbench-actions
+  button[type="submit"]:hover:not(:disabled):not([aria-disabled="true"]),
+[data-theme="console"]
+  .claw-skill-workbench-actions
+  button[data-variant="primary"]:hover:not(:disabled):not([aria-disabled="true"]) {
+  border-color: transparent;
+  background: hsl(var(--always-white));
+  color: hsl(var(--bg-300));
+}
+
+/* Destructive / stop-recording action accent */
+.claw-skill-workbench-actions button[data-variant="danger"],
+.claw-skill-workbench-actions button[data-tone="danger"] {
+  border-color: hsl(var(--danger-100) / 0.36);
+  background: hsl(var(--danger-900));
+  color: hsl(var(--danger-000));
+}
+
+.claw-skill-workbench-actions
+  button[data-variant="danger"]:hover:not(:disabled):not([aria-disabled="true"]),
+.claw-skill-workbench-actions
+  button[data-tone="danger"]:hover:not(:disabled):not([aria-disabled="true"]) {
+  border-color: hsl(var(--danger-100) / 0.58);
+  background: hsl(var(--danger-100) / 0.18);
+  color: hsl(var(--danger-000));
+}
+
+/* ==========================================================================
+ * 8. Narrow Sidepanel Responsive Adjustments
+ * ========================================================================== */
+
+@media (max-width: 360px) {
+  [data-chat-input-container] .claw-skill-references {
+    gap: 5px;
+    padding: 10px 16px 0;
+  }
+
+  [data-chat-input-container] .claw-skill-references + .overflow-hidden > div {
+    padding-top: 8px;
+  }
+
+  [data-chat-input-container] .claw-skill-reference {
+    min-height: 24px;
+    padding: 0 7px;
+    font-size: 11.5px;
+  }
+
+  .claw-skill-reference:has(> button),
+  [data-chat-input-container] .claw-skill-reference:has(> button) {
+    padding-right: 3px;
+  }
+
+  .claw-skill-workbench,
+  .claw-skill-popover.claw-skill-workbench {
+    padding: 9px;
+    border-radius: 14px;
+  }
+
+  .claw-skill-workbench:popover-open,
+  .claw-skill-popover.claw-skill-workbench:popover-open,
+  .claw-skill-workbench form {
+    gap: 8px;
+  }
+
+  .claw-skill-workbench-header {
+    padding-bottom: 7px;
+  }
+
+  .claw-skill-recording-indicator {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+
+  .claw-skill-step {
+    padding: 7px 8px;
+    column-gap: 7px;
+    border-radius: 10px;
+  }
+
+  .claw-skill-step-order {
+    min-width: 20px;
+    height: 20px;
+    font-size: 10.5px;
+  }
+
+  .claw-skill-step-copy {
+    font-size: 12px;
+  }
+
+  .claw-skill-step-image {
+    max-height: 92px;
+  }
+
+  .claw-skill-workflow-fields {
+    gap: 7px;
+  }
+
+  .claw-skill-workflow-fields input,
+  .claw-skill-workflow-fields textarea {
+    padding: 6px 9px;
+    font-size: 12.5px;
+  }
+
+  .claw-skill-workflow-fields textarea {
+    min-height: 72px;
+  }
+
+  .claw-skill-workbench-actions button {
+    min-height: 28px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 280px) {
+  .claw-skill-step {
+    column-gap: 6px;
+  }
+
+  .claw-skill-workbench-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .claw-skill-workbench-actions button {
+    width: 100%;
+  }
+
+  .claw-skill-workbench-header .claw-skill-workbench-actions {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .claw-skill-workbench-header .claw-skill-workbench-actions button {
+    width: auto;
+  }
+}
+
+/* ==========================================================================
+ * 9. Accessibility: Reduced Motion & Forced Colors
+ * ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .claw-skill-reference,
+  .claw-skill-reference-icon,
+  .claw-skill-reference button,
+  .claw-skill-workbench:popover-open,
+  .claw-skill-popover.claw-skill-workbench:popover-open,
+  .claw-skill-recording-indicator,
+  .claw-skill-workbench[data-phase="recording"]
+    .claw-skill-recording-indicator:not(:has(svg))::before,
+  .claw-skill-workbench[data-phase="processing"]
+    .claw-skill-recording-indicator:not(:has(svg))::before,
+  .claw-skill-step,
+  .claw-skill-workbench[data-phase="recording"] .claw-skill-step,
+  .claw-skill-step-remove,
+  .claw-skill-workflow-fields,
+  .claw-skill-workflow-fields input,
+  .claw-skill-workflow-fields textarea,
+  .claw-skill-workbench-actions button {
+    animation: none;
+    transition: none;
+  }
+
+  .claw-skill-reference button:active,
+  .claw-skill-step-remove:active,
+  .claw-skill-workbench-actions button:active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .claw-skill-reference,
+  .claw-skill-workbench,
+  .claw-skill-popover.claw-skill-workbench,
+  .claw-skill-recording-indicator,
+  .claw-skill-step,
+  .claw-skill-step-order,
+  .claw-skill-step-image {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .claw-skill-workbench[data-phase="recording"],
+  .claw-skill-workbench-actions button.claw-skill-primary,
+  .claw-skill-workbench-actions button[type="submit"],
+  .claw-skill-workbench-actions button[data-variant="primary"] {
+    border: 1px solid Highlight;
+  }
+
+  .claw-skill-recording-indicator:not(:has(svg))::before {
+    border: 4px solid Highlight;
+  }
+
+  .claw-skill-reference button:focus-visible,
+  .claw-skill-step-remove:focus-visible,
+  .claw-skill-workflow-fields input:focus-visible,
+  .claw-skill-workflow-fields textarea:focus-visible,
+  .claw-skill-workbench-actions button:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

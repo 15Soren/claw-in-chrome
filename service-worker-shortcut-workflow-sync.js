@@ -266,7 +266,7 @@ function runSync(reason) {
   syncScheduled = false;
   syncInFlight = true;
   Promise.resolve().then(function () {
-    return syncSavedPromptsIntoWorkflowLibrary();
+    return globalThis.navigator?.locks ? navigator.locks.request(globalThis.__CP_CONTRACT__.workflows.STORE_LOCK, syncSavedPromptsIntoWorkflowLibrary) : syncSavedPromptsIntoWorkflowLibrary();
   }).catch(function (error) {
     console.warn("[Claw] shortcut workflow sync failed", reason, error);
   }).finally(function () {

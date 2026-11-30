@@ -85,6 +85,14 @@
   - 方向：`assets/content-script.ts-Bwa5rY9t.js` -> Service Worker
   - 字段：`{ prompt }`
 
+- `CLAW_SKILL_RECORD_STEP`（`claw-contract.js:contract.workflows`）
+  - 方向：按需注入的 `sidepanel-skill-capture.js` → 当前会话侧栏
+  - 字段：`{ ticket, id?, action, label, selector?, role?, value?, secret?, click?, stepId?, behavior? }`。仅同组主框架的受信任交互；普通输入在提交/失焦时收集，密码及可识别密钥不收原值。`reaction` 补操作后 DOM/开关状态。
+  - 截图由 `CLAW_SKILL_CAPTURE`（侧栏 → `service-worker-skill-capture.js`）共享后台调试器执行，按侧栏 tabId 校验同组边界；`listTabs` 返回可录制标签。点击图按设备比例裁出最多 720×460 CSS 像素，操作点横向约 72%，纵向居中并处理边缘，叠蓝圈。敏感字段与 iframe 遮盖；普通业务输入仍可见，界面提示用户发送范围。
+  - 录制逐步视觉描述，结束后调用 `emit_skill` 整理意图、参数原值、逻辑步骤与备注；多模态失败自动文本重试。图像总请求预算 4M 字符，优先操作后证据；未附图仍保留步骤文本。
+  - 草稿在 `chrome.storage.session` 的 `claw.skill-review.<sessionId|tabId>` 恢复，保存后清除；录制恢复为可继续的审阅草稿。保存技能仍使用原 workflow 存储键，兼容快捷指令镜像，不清空旧数据。
+  - `skill`、`save_skill`、`delete_skill`、`run_saved_skill` 为侧栏本地工具；保存/删除需用户确认，recipe 通过现有浏览器工具和计划/域权限执行，不直接绕过执行器。
+
 ## Offscreen（声音与 GIF）
 
 定位锚点：`offscreen.js` 搜 `__cpOffscreen*`。
