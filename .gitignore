@@ -24,3 +24,9 @@ custom-build-badge.css
 知识.md
 AGENTS.md
 tmp.log
+
+# --- 源码化重构（Phase 0 起）：忽略依赖与构建输出 ---
+/dist
+/.vite-build
+/.npm-cache
+*.tsbuildinfo

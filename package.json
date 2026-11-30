@@ -8,9 +8,13 @@
     "test:node": "node tests/run-suite.js unit integration",
     "test:unit": "node tests/run-suite.js unit",
     "test:integration": "node tests/run-suite.js integration",
-    "test:e2e": "node tests/run-suite.js e2e"
+    "test:e2e": "node tests/run-suite.js e2e",
+    "build": "node tools/build-extension.mjs",
+    "baseline:snapshot": "node tools/snapshot-baseline.mjs",
+    "compare:bundles": "node tools/compare-bundles.mjs"
   },
   "devDependencies": {
-    "playwright": "^1.59.1"
+    "playwright": "^1.59.1",
+    "vite": "^6.4.6"
   }
 }
