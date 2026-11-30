@@ -22,6 +22,7 @@ import esbuild from 'esbuild';
 import { rollup } from 'rollup';
 import nodeResolve from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
+import ts from 'typescript';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const metaDir = path.join(root, '.vite-build/metafile');
@@ -80,6 +81,45 @@ const intlContextSingletonPlugin = {
   },
 };
 
+// TSX 转译（单文件 transform，不 bundle）：用 TypeScript 官方 transpileModule，
+// 保留注释与标识符（anchor 文本不变），仅把 JSX 编译为 react/jsx-runtime 调用。
+// 类型检查由独立的 `tsc --noEmit` 门禁负责，这里只做转译。
+const tsPlugin = {
+  name: 'tsx-transpile',
+  transform(code, id) {
+    if (!/\.(tsx|ts)$/.test(id) || id.endsWith('.d.ts')) return null;
+    const out = ts.transpileModule(code, {
+      compilerOptions: {
+        jsx: ts.JsxEmit.ReactJSX,
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.ESNext,
+        moduleResolution: ts.ModuleResolutionKind.Bundler,
+        esModuleInterop: true,
+        removeComments: false,
+        isolatedModules: true,
+      },
+    });
+    return { code: out.outputText, map: null };
+  },
+};
+
+// PairingPrompt(TSX) 专用：把可读 import 说明符接到「单例桶 / i18n 融合块」的转接模块，
+// 并把桶与 i18n 块本身标记 external（产物保持 `./index-BVS4T5_D.js` / `./index-5uYI7rOK.js`）。
+const pathReactApi = path.join(root, 'src/vendor/react-api.mjs');
+const pathJsxApi = path.join(root, 'src/vendor/jsx-runtime-api.mjs');
+const pathI18nApi = path.join(root, 'src/vendor/i18n-api.mjs');
+const pairingAliasPlugin = {
+  name: 'pairing-alias',
+  resolveId(source) {
+    if (source === 'react') return pathReactApi;
+    if (source === 'react/jsx-runtime' || source === 'react/jsx-dev-runtime') return pathJsxApi;
+    if (source === '@claw/i18n') return pathI18nApi;
+    if (/(^|\/)index-BVS4T5_D\.js$/.test(source)) return { id: './index-BVS4T5_D.js', external: true };
+    if (/(^|\/)index-5uYI7rOK\.js$/.test(source)) return { id: './index-5uYI7rOK.js', external: true };
+    return null;
+  },
+};
+
 const VENDORS = [
   {
     name: 'punycode',
@@ -99,6 +139,15 @@ const VENDORS = [
     bundler: 'rollup',
     entry: 'src/vendor/i18n.entry.mjs',
     out: 'assets/index-5uYI7rOK.js',
+  },
+  {
+    // 第一方 TSX 组件样板站：从源码还原，构建为与旧 chunk 同名同位置的等价 chunk。
+    name: 'pairing-prompt',
+    bundler: 'rollup',
+    entry: 'src/components/pairing/pairing-prompt.tsx',
+    out: 'assets/PairingPrompt-Do4C6yFu.js',
+    treeshake: false, // 保留全部 __cp* 保真锚点声明，避免被摇树删除
+    plugins: [pairingAliasPlugin, tsPlugin],
   },
 ];
 
@@ -131,7 +180,9 @@ async function buildRollup(v) {
   const out = path.join(root, v.out);
   const bundle = await rollup({
     input: entry,
+    treeshake: v.treeshake === undefined ? true : v.treeshake,
     plugins: [
+      ...(v.plugins || []),
       singletonPluginRollup,
       nodeEnvPlugin,
       intlContextSingletonPlugin,
