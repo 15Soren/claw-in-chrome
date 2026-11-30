@@ -32,7 +32,11 @@
 - `custom-provider-settings.js`
 - `sidepanel-inline-provider.js`
 - `sidepanel-skills.js`、`sidepanel-native-skills.js`（技能菜单、会话中的结构化引用和经过用户确认的技能读写；内置默认定义与本地登记/覆盖分离）
-- `sidepanel-skill-capture.js`、`sidepanel-skill-drafts.js`（录制、截图和模型整理）
+- `sidepanel-web-skill-creator.js`（仅从快捷操作引用的只读内置创建器，不进入普通技能库）
+- `sidepanel-skill-capture.js`、`service-worker-skill-capture.js`（同组录制、后台调试器截图、720×460 局部标注、操作后证据）
+- `sidepanel-skill-drafts.js`、`sidepanel-skill-prompts.js`（逐步视觉描述、emit_skill 意图整理与文本降级、含工具证据的会话提炼）
+- `sidepanel-skill-structure.js`、`sidepanel-skill-fields.js`（参数原值/秘密类型、可编辑逻辑步骤、多图来源、只读审阅参数、备注与 recipe 契约）
+- `sidepanel-skill-runtime.js`、`sidepanel-skill-session.js`（复用现有权限执行器运行 recipe、会话草稿恢复；不另建权限旁路）
 - `github-update-*.js`
 - `options-update-enhancer.js`
 

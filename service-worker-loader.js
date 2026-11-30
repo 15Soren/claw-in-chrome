@@ -13,6 +13,7 @@ import "./github-update-worker.js";
 import "./service-worker-detached-window-runtime.js";
 import "./service-worker-shortcut-workflow-sync.js";
 import "./service-worker-runtime.js";
+import "./service-worker-skill-capture.js";
 
 const serviceWorkerRuntimeApi = globalThis.__CP_SERVICE_WORKER_RUNTIME__;
 const detachedWindowRuntimeApi = globalThis.__CP_DETACHED_WINDOW_RUNTIME__;

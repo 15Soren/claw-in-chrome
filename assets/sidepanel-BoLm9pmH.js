@@ -7,7 +7,8 @@ import { c as ut, g as dt, e as ht, u as pt, p as mt, s as ft, t as gt, d as yt,
 import { t as an } from "./punycode.es6-D49_gIz_.js";
 import { P as ln } from "./PairingPrompt-Do4C6yFu.js";
 import { createSkillsMenu } from "../sidepanel-skills.js";
-import { executeNativeSkillTool, nativeSkillTools, providerSkillContent, readNativeSkills, serializeSkillReferences } from "../sidepanel-native-skills.js";
+import { executeNativeSkillTool, nativeSkillTools, nativeSkillListing, resolveSkillCommand, providerSkillContent, readNativeSkills, serializeSkillReferences } from "../sidepanel-native-skills.js";
+import { runSkillRecipe } from "../sidepanel-skill-runtime.js";
 const __cpSkillsMenu = createSkillsMenu(a, l);
 const __cpLoadSkills = locale => b.getAllPrompts().then(prompts => readNativeSkills(chrome.storage.local, globalThis.__CP_CONTRACT__.workflows.STORAGE_KEY, prompts, locale));
 if (globalThis.Buffer === undefined) {
@@ -80245,75 +80246,16 @@ function OY(e) {
   }];
 }
 function IY(e) {
-  const t = OY(e);
-  const n = [];
-  t.forEach(e => {
-    n.push({
-      id: e.command,
-      name: e.command,
-      icon: "/",
-      action: "execute",
-      groupId: "system",
-      keywords: e.description,
-      metadata: e.description
-    });
-  });
-  n.push({
-    id: "separator-1",
-    name: "",
-    isSeparator: true
-  });
-  n.push({
-    id: "shortcuts",
-    name: e ? e.formatMessage({
-      defaultMessage: "Shortcuts",
-      id: "7FAwwkYilD"
-    }) : "Shortcuts",
-    icon: Xw,
-    action: "submenu",
-    groupId: "navigation",
-    keywords: "shortcuts prompts saved"
-  });
-  return n;
+  const zh = /^zh/i.test(e?.locale || '');
+  return [
+    { id: 'web-skill-creator', name: zh ? '把网页变成技能' : 'Turn page into skill', keywords: 'web-skill-creator page', metadata: '/web-skill-creator' },
+    { id: 'record', name: zh ? '把操作录成技能' : 'Record actions as skill', keywords: 'record' },
+    { id: 'distill', name: zh ? '把会话存成技能' : 'Save conversation as skill', keywords: 'distill conversation' },
+    { id: 'compact', name: zh ? '压缩会话上下文' : 'Compact context', keywords: 'compact', metadata: '/compact' }
+  ].map(item => ({ ...item, icon: Xw, action: 'native-action', groupId: 'system' }));
 }
-async function RY(e) {
-  const n = [];
-  const s = (await b.getAllPrompts()).sort((e, t) => t.usageCount !== e.usageCount ? t.usageCount - e.usageCount : t.createdAt - e.createdAt);
-  const r = e ? e.formatMessage({
-    defaultMessage: "untitled",
-    id: "zZuYUk2GGf"
-  }) : "untitled";
-  s.forEach(e => {
-    n.push({
-      id: e.id,
-      name: e.command || r,
-      icon: Xw,
-      action: "chip",
-      groupId: "shortcuts-list",
-      promptContent: e.prompt,
-      keywords: e.command,
-      url: e.url
-    });
-  });
-  if (n.length > 0) {
-    n.push({
-      id: "shortcuts-separator",
-      name: "",
-      isSeparator: true
-    });
-  }
-  n.push({
-    id: "schedule",
-    name: e ? e.formatMessage({
-      defaultMessage: "Schedule task",
-      id: "KL/gQqGUU1"
-    }) : "Schedule task",
-    icon: un,
-    action: "open-modal",
-    groupId: "shortcuts-actions",
-    keywords: "create new scheduled task prompt"
-  });
-  return n;
+async function RY() {
+  return (await __cpLoadSkills()).map(entry => ({ id: entry.id, name: entry.name, metadata: entry.description, keywords: entry.name + ' ' + (entry.command || ''), icon: Xw, action: 'native-skill', groupId: 'shortcuts-list', skill: entry }));
 }
 const DY = ["system", "navigation", "shortcuts-list", "shortcuts-actions"];
 const PY = a.createContext(undefined);
@@ -80838,7 +80780,7 @@ function GY(e) {
       query: t
     }) => {
       if (!t) {
-        return IY(e.intl);
+        return [...IY(e.intl), ...await RY(e.intl)];
       }
       if (t.startsWith(" ")) {
         return [];
@@ -80847,6 +80789,7 @@ function GY(e) {
       if (!n) {
         return [];
       }
+      ZY = null; WY = null;
       const s = await async function () {
         if (!WY) {
           const e = await qY();
@@ -80910,6 +80853,11 @@ function GY(e) {
       range: n,
       props: s
     }) => {
+      if (s.action === 'native-skill' || s.action === 'native-action') {
+        t.chain().focus().deleteRange(n).run();
+        window.dispatchEvent(new CustomEvent('claw-skill-command', { detail: s.action === 'native-skill' ? { entry: s.skill } : { action: s.id } }));
+        return;
+      }
       if (s.action === "execute") {
         t.chain().focus().deleteRange(n).run();
         e.onExecuteSystemCommand?.(`/${s.id}`);
@@ -81115,7 +81063,7 @@ const JY = a.forwardRef(({
         const n = t.match(/^\/(\w+)\s/);
         if (n) {
           const t = n[1];
-          if (t === "compact" || t === "share") {
+          if (t === "share") {
             k.current?.(`/${t}`);
             e.commands.clearContent();
           }
@@ -81600,6 +81548,7 @@ function YY({
                     messages: g,
                     busy: y || c || __cpInputDisabled,
                     getPrompts: () => b.getAllPrompts(),
+                    deletePrompt: id => b.deletePrompt(id),
                     useSkill: entry => { __cpSkills.attach(entry); ve.current?.focus(); },
                     compact: () => L("/compact")
                   }), l.jsx(J, {
@@ -85533,7 +85482,7 @@ class WX {
   constructor(e) {
     this.createMessage = e;
   }
-  async compactConversation(e, t, n = false, s = 200000) {
+  async compactConversation(e, t, n = false, s = 200000, instruction = "") {
     if (e.length === 0) {
       throw new Error("Not enough messages to compact");
     }
@@ -85551,7 +85500,7 @@ class WX {
     const __cpApiMessages = this.prepareMessagesForAPI(e);
     __cpApiMessages.push({
       role: "user",
-      content: o
+      content: o + (instruction.trim() ? `\n\nAdditional compaction focus from the user:\n${instruction.trim()}` : "")
     });
     try {
       const __cpCompactionSystemPrompt = (typeof __cpReadBuiltInPromptOverride == "function" ? await __cpReadBuiltInPromptOverride("compactionSystemPrompt") : "") || "You are a helpful AI assistant tasked with summarizing browser automation conversations.";
@@ -86451,7 +86400,7 @@ async function nQ(e) {
     const t = e.trim();
     if (t === "/share") {
       return "share";
-    } else if (t === "/compact") {
+    } else if (/^[\/、]compact(?:\s|$)/i.test(t)) {
       return "compact";
     } else {
       return null;
@@ -87606,6 +87555,7 @@ function CQ({
         modelClass: m,
         maxTokens: f,
         model: g,
+        signal: __cpRequestSignal,
         ...y
       } = e;
       const P = await __cpRequireSidepanelProviderConfig(await __cpReadCurrentProviderConfig());
@@ -87678,8 +87628,8 @@ function CQ({
         const p = {
           headers: h
         };
-        if (d) {
-          p.signal = d;
+        if (__cpRequestSignal || d) {
+          p.signal = __cpRequestSignal || d;
         }
         const __cpCreateBodyWithModel = e => ({
           ...b,
@@ -88097,6 +88047,7 @@ function CQ({
         break;
       }
     }
+    const __cpCompactionInstruction = v ? e.replace(/^[\/、]compact\s*/i, "") : "";
     if (v) {
       const e = v ? "manual" : "auto";
       P(true);
@@ -88107,7 +88058,7 @@ function CQ({
           throw new Error("Client not initialized");
         }
         const t = new WX(e => we(e, l, "sampling_compaction"));
-        const n = await t.compactConversation(b, __cpMaxOutputTokens, !v, __cpContextWindow);
+        const n = await t.compactConversation(b, __cpMaxOutputTokens, !v, __cpContextWindow, __cpCompactionInstruction);
         w(n.messagesAfterCompacting);
         A(b);
         B(n.tokensSaved);
@@ -88307,7 +88258,11 @@ function CQ({
       D = await Bt(ce.current, {
         tabId: c
       });
-      if (__cpSkillToolsEnabled) D = [...D, ...nativeSkillTools];
+      if (__cpSkillToolsEnabled) {
+        D = [...D, ...nativeSkillTools];
+        const catalog = nativeSkillListing(await __cpLoadSkills());
+        __cpResolvedSystemPrompt = [...__cpResolvedSystemPrompt, { type: "text", text: catalog }];
+      }
     } catch (U) {
       const e = _Q(U);
       z(e);
@@ -88526,7 +88481,7 @@ function CQ({
                       for (const call of s) {
                         if (__cpSkillToolsEnabled && nativeSkillTools.some(tool => tool.name === call.name)) {
                           try {
-                            __cpSkillResults.push({ type: "tool_result", tool_use_id: call.id, content: await executeNativeSkillTool(call, __cpLoadSkills, __cpProposeSkill) });
+                            __cpSkillResults.push({ type: "tool_result", tool_use_id: call.id, content: await executeNativeSkillTool(call, __cpLoadSkills, __cpProposeSkill, { runRecipe: (skill, args, id) => runSkillRecipe(skill, args, id, c, calls => Se(calls, I, y)) }) });
                           } catch (error) {
                             __cpSkillResults.push({ type: "tool_result", tool_use_id: call.id, content: String(error.message || error), is_error: true });
                           }
@@ -94704,7 +94659,10 @@ function o1() {
     if ((o.inputText.trim() || e || __cpReferences.length) && !xt && !kt && (W || Z || n)) {
       const s = o.inputText;
       let e = o.inputText.trim();
-      if (e.startsWith("/")) {
+      const __cpCommandSkill = resolveSkillCommand(e, await __cpLoadSkills());
+      const __cpSendSkills = __cpCommandSkill ? [__cpCommandSkill] : __cpReferences;
+      if (__cpCommandSkill) e = __cpCommandSkill.args;
+      if (!__cpCommandSkill && e.startsWith("/")) {
         const t = e.slice(1).split(" ")[0];
         const n = e.slice(1 + t.length).trim();
         const s = await b.getPromptByCommand(t);
@@ -94748,7 +94706,7 @@ function o1() {
       o.setInputText("");
       Qe();
       const n = Ze.some(e => e.isAnnotated);
-      const r = await pt(e, t, n, undefined, __cpReferences);
+      const r = await pt(e, t, n, undefined, __cpSendSkills);
       if (r !== false) __cpSetReferences(current => current === __cpReferences ? [] : current);
       if (r === false) {
         o.setInputText(s);
@@ -96379,7 +96337,17 @@ function o1() {
                 remove: id => __cpSetReferences(current => current.filter(ref => ref.id !== id)),
                 proposal: __cpSkillProposal,
                 clearProposal: __cpClearSkillProposal,
-                generate: params => St(params, undefined, "generate_skill")
+                generate: params => St(params, undefined, "generate_skill"),
+                recordingTabs: async tabId => {
+                  const result = await chrome.runtime.sendMessage({ type: globalThis.__CP_CONTRACT__.workflows.CAPTURE_MESSAGE_TYPE, tabId, scopeTabId: ce, listTabs: true });
+                  if (result?.error || !result?.tabs) throw new Error(result?.error || "Recording group unavailable");
+                  return result.tabs;
+                },
+                capture: async tabId => {
+                  const result = await chrome.runtime.sendMessage({ type: globalThis.__CP_CONTRACT__.workflows.CAPTURE_MESSAGE_TYPE, tabId, scopeTabId: ce });
+                  if (result?.error || !result?.data) throw new Error(result?.error || "Screenshot unavailable");
+                  return result;
+                }
               },
               isSurfaceBlocked: __cpRecentSessionsOpen
             })
