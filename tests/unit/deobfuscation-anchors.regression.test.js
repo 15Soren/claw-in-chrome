@@ -305,11 +305,11 @@ async function testSidepanelCompactionBlocksConcurrentSendAnchorsExist() {
 
   assertIncludes(source, "isCompacting: __cpIsCompacting = false", "compaction send guard");
   assertIncludes(source, "const __cpInputDisabled = __cpSurfaceBlocked || __cpIsCompacting;", "compaction send guard");
-  assertIncludes(source, "if ((n.trim() || t) && !y && !__cpIsCompacting && !s && !c && !__cpSurfaceBlocked) {", "compaction send guard");
-  assertIncludes(source, "disabled: !n.trim() && r.length === 0 || r.some(e => e.error) || c || __cpSurfaceBlocked || __cpIsCompacting", "compaction send guard");
+  assertIncludes(source, "if ((n.trim() || t || __cpSkills?.references.length) && !y && !__cpIsCompacting && !s && !c && !__cpSurfaceBlocked) {", "compaction send guard");
+  assertIncludes(source, "disabled: !n.trim() && r.length === 0 && !__cpSkills?.references.length || r.some(e => e.error) || c || __cpSurfaceBlocked || __cpIsCompacting", "compaction send guard");
   assertIncludes(source, "isCompacting: kt", "compaction send guard");
   assertIncludes(source, "if (r.pendingContinue && !xt && !kt) {", "compaction send guard");
-  assertIncludes(source, "if ((o.inputText.trim() || e) && !xt && !kt && (W || Z || n)) {", "compaction send guard");
+  assertIncludes(source, "if ((o.inputText.trim() || e || __cpReferences.length) && !xt && !kt && (W || Z || n)) {", "compaction send guard");
   assertIncludes(source, "__cpPanelDebugLog(__cpIsDuplicateSend ? \"chat.send_duplicate_blocked\" : \"chat.send_busy_blocked\"", "compaction send guard");
   assertIncludes(source, "__cpPanelDebugLog(D ? \"chat.send_compacting_blocked\" : \"chat.send_loading_blocked\"", "compaction send guard");
   assertIncludes(source, "__cpPanelDebugLog(\"chat.retry_busy_blocked\"", "compaction send guard");
@@ -1138,7 +1138,7 @@ async function testOptionsBundleAnchorsExist() {
   assertIncludes(source, "const __cpOptionsSubviewHashWriter = g;", "options bundle");
   assertIncludes(source, "const __cpOptionsRootMountElementId = \"root\";", "options bundle");
   assertIncludes(source, "window.addEventListener(__cpOptionsHashChangeEventName, t);", "options bundle");
-  assertIncludes(source, "语义锚点：options 页 hash -> 状态同步入口（一级 tab、二级子视图、麦克风回跳）", "options bundle");
+  assertIncludes(source, "语义锚点：options 页 hash -> 状态同步入口（一级 tab、二级子视图）", "options bundle");
   assertIncludes(source, "语义锚点：一级 tab 点击后，直接写回 window.location.hash 并清空 options 子视图。", "options bundle");
   assertIncludes(source, "语义锚点：options 二级子视图切换（provider/session/prompt/mcp -> hash 持久化）", "options bundle");
   assertIncludes(source, "const __cpOptionsBootstrapRuntimeChain = [R, _, L];", "options bundle");

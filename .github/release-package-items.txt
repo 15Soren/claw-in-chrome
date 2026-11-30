@@ -37,6 +37,12 @@ detached-window-title.js
 sidepanel-debug-logger.js
 sidepanel-inline-provider.css
 sidepanel-inline-provider.js
+sidepanel-native-skills.js
+sidepanel-skill-capture.js
+sidepanel-skill-drafts.js
+sidepanel-skill-workbench.css
+sidepanel-skills.js
+sidepanel-skills.css
 sidepanel.html
 telemetry-disable.js
 theme-init.js

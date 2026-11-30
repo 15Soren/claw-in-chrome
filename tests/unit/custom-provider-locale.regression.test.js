@@ -112,7 +112,7 @@ function testPromptRuleSettingsAnchors(source) {
 
   assert.match(
     source,
-    /promptBuiltInPlatformName[\s\S]*promptBuiltInTurnAnswerName[\s\S]*promptBuiltInMultipleTabsName[\s\S]*promptBuiltInStatusName[\s\S]*promptBuiltInConversationTitleName[\s\S]*promptBuiltInShortcutNameName[\s\S]*promptBuiltInWorkflowStepName[\s\S]*promptBuiltInWorkflowSummaryName[\s\S]*promptBuiltInCompactionSystemName[\s\S]*promptBuiltInScheduledTaskName/,
+    /promptBuiltInPlatformName[\s\S]*promptBuiltInTurnAnswerName[\s\S]*promptBuiltInMultipleTabsName[\s\S]*promptBuiltInStatusName[\s\S]*promptBuiltInConversationTitleName[\s\S]*promptBuiltInShortcutNameName[\s\S]*promptBuiltInCompactionSystemName[\s\S]*promptBuiltInScheduledTaskName/,
     "settings should define editable runtime add-on and internal task prompt slots, not only the three main branches",
   );
 
@@ -152,11 +152,7 @@ function testPromptRuleSettingsAnchors(source) {
     "user rule cards should not masquerade the built-in base prompt as a user rule",
   );
 
-  assert.match(
-    source,
-    /const DEFAULT_WORKFLOW_SUMMARY_PROMPT =[\s\S]*EXAMPLES:[\s\S]*BAD OUTPUTS \(too specific - DO NOT DO THIS\):[\s\S]*Remember: The workflow should be reusable with DIFFERENT inputs each time\./,
-    "settings workflow-summary default should mirror the full sidepanel runtime prompt",
-  );
+  assert.doesNotMatch(source, /promptBuiltInWorkflow(?:Step|Summary)Name/, "old Teach Claw prompt cards should be removed");
 
   assert.match(
     source,
@@ -304,8 +300,6 @@ function testSidepanelPromptRuleBranches() {
     "statusPrompt",
     "conversationTitlePrompt",
     "shortcutNamePrompt",
-    "workflowStepPrompt",
-    "workflowSummaryPrompt",
     "compactionSystemPrompt",
     "scheduledTaskPrompt",
   ].forEach((field) => {

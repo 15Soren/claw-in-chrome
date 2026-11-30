@@ -85,6 +85,10 @@
   - 方向：`assets/content-script.ts-Bwa5rY9t.js` -> Service Worker
   - 字段：`{ prompt }`
 
+- `CLAW_SKILL_RECORD_STEP`（`claw-contract.js:contract.workflows`）
+  - 方向：按需注入的 `sidepanel-skill-capture.js` → 当前会话侧栏
+  - 字段：`{ ticket, action, label, region? }`；只接受当前录制标识符和目标标签页主框架的消息。内容脚本不发送表单值、语音或截图。侧栏用 `region` 裁剪截图，截图前后校验活动标签页和主文档，最多四张局部图随步骤发给配置的模型。
+
 ## Offscreen（声音与 GIF）
 
 定位锚点：`offscreen.js` 搜 `__cpOffscreen*`。

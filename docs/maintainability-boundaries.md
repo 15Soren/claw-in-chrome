@@ -31,6 +31,8 @@
 - `provider-format-adapter.js`
 - `custom-provider-settings.js`
 - `sidepanel-inline-provider.js`
+- `sidepanel-skills.js`、`sidepanel-native-skills.js`（技能菜单、会话中的结构化引用和经过用户确认的技能读写；内置默认定义与本地登记/覆盖分离）
+- `sidepanel-skill-capture.js`、`sidepanel-skill-drafts.js`（录制、截图和模型整理）
 - `github-update-*.js`
 - `options-update-enhancer.js`
 

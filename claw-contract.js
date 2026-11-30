@@ -51,6 +51,9 @@
     },
     workflows: {
       STORAGE_KEY: "claw_site_workflows_v1",
+      RECORD_STEP_MESSAGE_TYPE: "CLAW_SKILL_RECORD_STEP",
+      BUILTIN_OVERRIDES_STORAGE_KEY: "clawBuiltinSkillOverrides",
+      STORE_LOCK: "claw-native-skill-store",
     },
     models: {
       CONFIG_STORAGE_KEY: "chrome_ext_models",

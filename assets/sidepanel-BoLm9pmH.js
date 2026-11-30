@@ -6,6 +6,10 @@ import { S as P, s as F, h as z, g as V, n as $, u as H, a as B, b as U, c as Z,
 import { c as ut, g as dt, e as ht, u as pt, p as mt, s as ft, t as gt, d as yt, b as vt, A as xt, n as bt, r as wt, f as kt, a as Ct, h as _t, i as Mt, j as St, k as jt, l as Et, m as Tt, o as Nt, q as At, v as Lt, w as Ot, x as It, y as Rt, z as Dt, B as Pt, C as Ft, D as zt, E as Vt, F as $t, G as Ht, H as Bt, I as Ut, J as Zt, K as Wt, L as qt, M as Gt, N as Kt, O as Jt, P as Yt, Q as Xt, R as Qt, S as en, T as tn, U as nn, V as sn, W as rn, X as on } from "./mcpPermissions-qqAoJjJ8.js";
 import { t as an } from "./punycode.es6-D49_gIz_.js";
 import { P as ln } from "./PairingPrompt-Do4C6yFu.js";
+import { createSkillsMenu } from "../sidepanel-skills.js";
+import { executeNativeSkillTool, nativeSkillTools, providerSkillContent, readNativeSkills, serializeSkillReferences } from "../sidepanel-native-skills.js";
+const __cpSkillsMenu = createSkillsMenu(a, l);
+const __cpLoadSkills = locale => b.getAllPrompts().then(prompts => readNativeSkills(chrome.storage.local, globalThis.__CP_CONTRACT__.workflows.STORAGE_KEY, prompts, locale));
 if (globalThis.Buffer === undefined) {
   globalThis.Buffer = p.Buffer;
 }
@@ -962,7 +966,6 @@ function ws(e) {
 }
 const ks = ut(e => ({
   showCommandMenu: false,
-  showWorkflowModeSelectionModal: false,
   showSkipPermissionsOverlay: false,
   showShareWarningModal: false,
   showAntBuildUpsell: false,
@@ -974,15 +977,11 @@ const ks = ut(e => ({
   showTopGradient: false,
   hasBlockingWarning: false,
   commandSearchTerm: "",
-  isGeneratingSummary: false,
   pendingContinue: false,
   lastGroupShowExpandedTimeline: false,
   lastGroupAnimationCompletedAt: 0,
   setShowCommandMenu: t => e(n => n.showCommandMenu === t ? n : {
     showCommandMenu: t
-  }),
-  setShowWorkflowModeSelectionModal: t => e(n => n.showWorkflowModeSelectionModal === t ? n : {
-    showWorkflowModeSelectionModal: t
   }),
   setShowSkipPermissionsOverlay: t => e(n => n.showSkipPermissionsOverlay === t ? n : {
     showSkipPermissionsOverlay: t
@@ -1016,9 +1015,6 @@ const ks = ut(e => ({
   }),
   setCommandSearchTerm: t => e(n => n.commandSearchTerm === t ? n : {
     commandSearchTerm: t
-  }),
-  setIsGeneratingSummary: t => e(n => n.isGeneratingSummary === t ? n : {
-    isGeneratingSummary: t
   }),
   setPendingContinue: t => e(n => n.pendingContinue === t ? n : {
     pendingContinue: t
@@ -36931,6 +36927,9 @@ const sk = a.memo(function ({
               })
             })]
           })
+        }), e.skillReferences?.length > 0 && l.jsx("div", {
+          className: "claw-skill-references",
+          children: e.skillReferences.map(ref => l.jsx("span", { className: "claw-skill-reference", children: ref.name }, ref.id))
         }), I && l.jsx("div", {
           className: "h-7 flex justify-end items-center",
           children: l.jsxs("div", {
@@ -80277,7 +80276,7 @@ function IY(e) {
   });
   return n;
 }
-async function RY(e, t = true) {
+async function RY(e) {
   const n = [];
   const s = (await b.getAllPrompts()).sort((e, t) => t.usageCount !== e.usageCount ? t.usageCount - e.usageCount : t.createdAt - e.createdAt);
   const r = e ? e.formatMessage({
@@ -80301,19 +80300,6 @@ async function RY(e, t = true) {
       id: "shortcuts-separator",
       name: "",
       isSeparator: true
-    });
-  }
-  if (t) {
-    n.push({
-      id: "record-workflow",
-      name: e ? e.formatMessage({
-        defaultMessage: "Record workflow",
-        id: "6pwz+Cv63v"
-      }) : "Record workflow",
-      icon: Qx,
-      action: "open-modal",
-      groupId: "shortcuts-actions",
-      keywords: "record teach workflow automation"
     });
   }
   n.push({
@@ -80756,25 +80742,21 @@ function BY({
   editor: r,
   range: i,
   onClose: o,
-  onRecordWorkflow: c,
   onScheduleTask: u,
   onBrowseShortcuts: d,
   onEditShortcut: h,
-  recordWorkflowEnabled: p = true
 }) {
   const m = t();
   const [f, g] = a.useState({});
   a.useEffect(() => {
     (async () => {
       // 语义锚点：BY(...) 会异步加载 shortcut submenu 数据，再交给 FY/HY 做定位和交互。
-      const e = await async function (e, t, n = true) {
-        return RY(t, n);
-      }(0, m, p);
+      const e = await RY(m);
       g({
         shortcuts: e
       });
     })();
-  }, [m, p]);
+  }, [m]);
   a.useEffect(() => {
     if (r) {
       r.view.dom.focus();
@@ -80804,9 +80786,7 @@ function BY({
       if (r && i) {
         r.chain().focus().deleteRange(i).run();
       }
-      if (e.id === "record-workflow" && c) {
-        c();
-      } else if (e.id === "schedule" && u) {
+      if (e.id === "schedule" && u) {
         u();
       } else if (e.id === "browse-shortcuts" && d) {
         d();
@@ -80853,7 +80833,6 @@ async function qY() {
   return ZY;
 }
 function GY(e) {
-  const t = e.getRecordWorkflowEnabled ?? (() => true);
   return {
     items: async ({
       query: t
@@ -80984,11 +80963,9 @@ function GY(e) {
               range: o.range,
               query: o.query,
               onClose: i,
-              onRecordWorkflow: e.onRecordWorkflow,
               onScheduleTask: e.onScheduleTask,
               onBrowseShortcuts: e.onBrowseShortcuts,
               onEditShortcut: e.onEditShortcut,
-              recordWorkflowEnabled: t()
             },
             editor: o.editor
           });
@@ -81002,11 +80979,9 @@ function GY(e) {
               range: n.range,
               query: n.query,
               onClose: i,
-              onRecordWorkflow: e.onRecordWorkflow,
               onEditShortcut: e.onEditShortcut,
               onScheduleTask: e.onScheduleTask,
               onBrowseShortcuts: e.onBrowseShortcuts,
-              recordWorkflowEnabled: t()
             });
           }
         },
@@ -81026,13 +81001,11 @@ const __cpSidepanelBuildSlashShortcutSuggestionConfig = GY;
 const KY = GU.create({
   name: "shortcut-suggestion",
   addOptions: () => ({
-    onRecordWorkflow: undefined,
     onScheduleTask: undefined,
     onBrowseShortcuts: undefined,
     onEditShortcut: undefined,
     onExecuteSystemCommand: undefined,
     intl: undefined,
-    getRecordWorkflowEnabled: () => true
   }),
   addProseMirrorPlugins() {
     return [$J({
@@ -81040,13 +81013,11 @@ const KY = GU.create({
       char: "/",
       allowSpaces: true,
       ...GY({
-        onRecordWorkflow: this.options.onRecordWorkflow,
         onScheduleTask: this.options.onScheduleTask,
         onBrowseShortcuts: this.options.onBrowseShortcuts,
         onEditShortcut: this.options.onEditShortcut,
         onExecuteSystemCommand: this.options.onExecuteSystemCommand,
         intl: this.options.intl,
-        getRecordWorkflowEnabled: this.options.getRecordWorkflowEnabled
       })
     })];
   }
@@ -81062,12 +81033,10 @@ const JY = a.forwardRef(({
   placeholder: o,
   className: c,
   disabled: __cpDisabled = false,
-  onRecordWorkflow: u,
   onScheduleTask: d,
   onBrowseShortcuts: h,
   onEditShortcut: p,
   onExecuteSystemCommand: m,
-  recordWorkflowEnabled: f = true
 }, g) => {
   const y = t();
   const v = a.useRef(false);
@@ -81077,16 +81046,12 @@ const JY = a.forwardRef(({
   w.current = o;
   const k = a.useRef(m);
   k.current = m;
-  const C = a.useRef(u);
-  C.current = u;
   const _ = a.useRef(d);
   _.current = d;
   const M = a.useRef(h);
   M.current = h;
   const S = a.useRef(p);
   S.current = p;
-  const j = a.useRef(f);
-  j.current = f;
   const E = Lq({
     extensions: [IJ.configure({
       blockquote: false,
@@ -81102,13 +81067,11 @@ const JY = a.forwardRef(({
     }), FJ.configure({
       onEditShortcut: e => S.current?.(e)
     }), KY.configure({
-      onRecordWorkflow: () => C.current?.(),
       onScheduleTask: () => _.current?.(),
       onBrowseShortcuts: () => M.current?.(),
       onEditShortcut: e => S.current?.(e.id),
       onExecuteSystemCommand: e => k.current?.(e),
       intl: y,
-      getRecordWorkflowEnabled: () => j.current
     })],
     content: e,
     editorProps: {
@@ -81282,12 +81245,6 @@ function YY({
   messages: g,
   isAgentRunning: y,
   isCompacting: __cpIsCompacting = false,
-  recordingState: v,
-  isSpeechRecording: x,
-  isSpeechSupported: w,
-  hasSpeechPermission: k,
-  isGeneratingSummary: C,
-  setIsGeneratingSummary: _,
   handleDrop: M,
   handlePaste: S,
   handleFiles: j,
@@ -81296,9 +81253,6 @@ function YY({
   cancel: N,
   captureSelection: A,
   sendMessage: L,
-  stopRecording: O,
-  togglePause: I,
-  setShowWorkflowModeSelectionModal: R,
   setPromptToSave: D,
   setPromptToEdit: P,
   activeBanner: F,
@@ -81321,7 +81275,6 @@ function YY({
   handleDismissAnnouncement: se,
   handleRetryWithFallback: re,
   handleSendFeedbackForRefusal: ie,
-  recordWorkflowEnabled: oe,
   isCapturing: ae,
   currentUrl: le,
   autoScrollRef: ce,
@@ -81331,8 +81284,8 @@ function YY({
   isStreaming: pe = false,
   analytics: me,
   quickMode: fe,
-  createAnthropicMessage: ge,
-  isSurfaceBlocked: __cpSurfaceBlocked = false
+  isSurfaceBlocked: __cpSurfaceBlocked = false,
+  skills: __cpSkills
 }) {
   const ye = t();
   const __cpBlockedSurfaceCopy = String(ye?.locale || "").toLowerCase().startsWith("zh") ? "请关闭\"最近会话\"窗口后继续" : "Please close the \"Recent sessions\" window to continue";
@@ -81344,18 +81297,15 @@ function YY({
       e.preventDefault();
       const t = r.some(e => !e.error);
       const s = r.some(e => e.error);
-      if ((n.trim() || t) && !y && !__cpIsCompacting && !s && !c && !__cpSurfaceBlocked) {
+      if ((n.trim() || t || __cpSkills?.references.length) && !y && !__cpIsCompacting && !s && !c && !__cpSurfaceBlocked) {
         T();
       }
     }
-  }, [r, n, y, __cpIsCompacting, c, __cpSurfaceBlocked, T]);
+  }, [r, n, y, __cpIsCompacting, c, __cpSurfaceBlocked, T, __cpSkills?.references]);
   const ke = a.useCallback(e => {
     s("");
     L(e);
   }, [L, s]);
-  const Ce = a.useCallback(() => {
-    R(true);
-  }, [R]);
   const _e = a.useCallback(() => {
     const e = n || "";
     if (e.startsWith("/")) {
@@ -81387,7 +81337,7 @@ function YY({
   }) : "";
   return l.jsxs("div", {
     className: "mx-3 md:mx-0",
-    children: [!v.isRecording && l.jsx(BR, {
+    children: [l.jsx(BR, {
       autoscrollRef: ce,
       sentinelElement: ue.current,
       isStreaming: pe,
@@ -81549,9 +81499,18 @@ function YY({
               onRemove: E,
               isUploading: i,
               uploadingCount: o
+            }), __cpSkills?.references.length > 0 && l.jsx("div", {
+              className: "claw-skill-references",
+              children: __cpSkills.references.map(ref => l.jsxs("span", {
+                className: "claw-skill-reference",
+                children: [l.jsx("span", { children: ref.name }), l.jsx("button", {
+                  type: "button", "aria-label": (/^zh/i.test(ye.locale) ? "移除技能 " : "Remove skill ") + ref.name,
+                  onClick: event => { event.stopPropagation(); __cpSkills.remove(ref.id); }, children: "×"
+                })]
+              }, ref.id))
             }), l.jsx(_S, {
               initial: false,
-              children: !v.isRecording && l.jsx(CN.div, {
+              children: l.jsx(CN.div, {
                 initial: {
                   height: 0,
                   opacity: 0
@@ -81585,11 +81544,9 @@ function YY({
                         defaultMessage: "Reply to Claw",
                         id: "l+dE/S7JbF"
                       }),
-                      onRecordWorkflow: Ce,
                       onScheduleTask: _e,
                       onEditShortcut: Me,
                       onExecuteSystemCommand: ke,
-                      recordWorkflowEnabled: oe
                     }), l.jsx(HR, {
                       placeholders: __cpSurfaceBlocked ? [__cpBlockedSurfaceCopy] : undefined,
                       isVisible: g.length === 0 && xe
@@ -81616,8 +81573,8 @@ function YY({
                 e.target.value = "";
               }
             }), l.jsxs("div", {
-              className: `flex items-center ${v.isRecording ? "justify-center" : "justify-between"} px-3 ${v.isRecording ? "py-3" : "pb-3"} relative`,
-              children: [!v.isRecording && p ? l.jsx(VR, {
+              className: "flex items-center justify-between px-3 pb-3 relative",
+              children: [p ? l.jsx(VR, {
                 permissionMode: u,
                 permissionModeOptions: h,
                 onChange: e => {
@@ -81630,142 +81587,21 @@ function YY({
                   });
                 },
                 disabled: m
-              }) : v.isRecording ? null : l.jsx("div", {}), l.jsxs("div", {
-                className: "flex items-center " + (v.isRecording ? "gap-4 justify-between w-full" : "gap-2"),
-                children: [v.isRecording ? l.jsxs(l.Fragment, {
-                  children: [l.jsx(J, {
-                    tooltipContent: ye.formatMessage({
-                      defaultMessage: "Discard",
-                      id: "nmpevlUATU"
-                    }),
-                    side: "top",
-                    children: l.jsx(Q, {
-                      variant: "ghost",
-                      size: "icon_sm",
-                      onClick: () => {
-                        O();
-                      },
-                      "aria-label": ye.formatMessage({
-                        defaultMessage: "Discard",
-                        id: "nmpevlUATU"
-                      }),
-                      className: "text-danger-000 hover:bg-danger-900",
-                      children: l.jsx(Ze, {
-                        size: 12
-                      })
-                    })
-                  }), l.jsxs("div", {
-                    className: "flex items-center gap-2",
-                    children: [l.jsx(J, {
-                      tooltipContent: v.isPaused ? ye.formatMessage({
-                        defaultMessage: "Resume",
-                        id: "3y9DGgura7"
-                      }) : ye.formatMessage({
-                        defaultMessage: "Pause",
-                        id: "tFFMkFDBMO"
-                      }),
-                      side: "top",
-                      children: l.jsx(Q, {
-                        variant: "secondary",
-                        size: "icon_sm",
-                        onClick: I,
-                        "aria-label": v.isPaused ? ye.formatMessage({
-                          defaultMessage: "Resume",
-                          id: "3y9DGgura7"
-                        }) : ye.formatMessage({
-                          defaultMessage: "Pause",
-                          id: "tFFMkFDBMO"
-                        }),
-                        children: v.isPaused ? l.jsx(Jn, {
-                          size: 12
-                        }) : l.jsx(jl, {
-                          size: 12,
-                          weight: "light"
-                        })
-                      })
-                    }), w && l.jsx(J, {
-                      tooltipContent: x ? ye.formatMessage({
-                        defaultMessage: "Voice narration active",
-                        id: "yq8mEk+Hev"
-                      }) : k ? ye.formatMessage({
-                        defaultMessage: "Voice narration paused",
-                        id: "i5E6OW65QG"
-                      }) : ye.formatMessage({
-                        defaultMessage: "Microphone permission needed",
-                        id: "FPK1O1X8S1"
-                      }),
-                      side: "top",
-                      children: l.jsx("div", {
-                        className: "flex items-center justify-center h-7 w-7 rounded-lg " + (x ? "text-brand-100 animate-pulse" : k ? "text-text-400" : "text-danger-000"),
-                        children: l.jsx(ls, {
-                          size: 12
-                        })
-                      })
-                    }), l.jsx(Q, {
-                      variant: "primary",
-                      size: "sm",
-                      onClick: async () => {
-                        _(true);
-                        let e = "";
-                        if (v.steps.length > 0) {
-                          try {
-                            const {
-                              generateWorkflowSummary: t
-                            } = await f(async () => {
-                              const {
-                                generateWorkflowSummary: e
-                              } = await Promise.resolve().then(() => pQ);
-                              return {
-                                generateWorkflowSummary: e
-                              };
-                            }, undefined);
-                            e = await t(v.steps, ge);
-                          } catch (t) {}
-                        }
-                        _(false);
-                        D({
-                          prompt: e
-                        });
-                        O();
-                      },
-                      disabled: C,
-                      "aria-label": ye.formatMessage({
-                        defaultMessage: "Save as shortcut",
-                        id: "z9VjDwhyoe"
-                      }),
-                      children: C ? l.jsx(e, {
-                        defaultMessage: "Generating...",
-                        id: "A/lLjOnjl0"
-                      }) : l.jsx(e, {
-                        defaultMessage: "Save as shortcut",
-                        id: "z9VjDwhyoe"
-                      })
-                    })]
-                  })]
-                }) : l.jsxs(l.Fragment, {
+              }) : l.jsx("div", {}), l.jsxs("div", {
+                className: "flex items-center gap-2",
+                children: [l.jsxs(l.Fragment, {
                   children: [__cpContextUsageMetrics && l.jsx(__cpContextUsageIndicator, {
                     metrics: __cpContextUsageMetrics,
                     label: __cpContextUsageLabel
-                  }), oe && l.jsx(J, {
-                    tooltipContent: ye.formatMessage({
-                      defaultMessage: "Teach Claw",
-                      id: "cXTNE0Hbj4"
-                    }),
-                    side: "top",
-                    children: l.jsx("button", {
-                      onClick: () => {
-                        R(true);
-                      },
-                      className: "inline-flex items-center justify-center relative shrink-0 select-none font-medium h-7 w-7 rounded-lg active:scale-95 transition-all duration-200 text-text-300 hover:text-text-200 hover:bg-bg-200",
-                      type: "button",
-                      "aria-label": ye.formatMessage({
-                        defaultMessage: "Teach Claw",
-                        id: "cXTNE0Hbj4"
-                      }),
-                      children: l.jsx(Qx, {
-                        size: 12
-                      })
-                    })
+                  }), l.jsx(__cpSkillsMenu, {
+                    ...__cpSkills,
+                    locale: ye.locale,
+                    currentUrl: le,
+                    messages: g,
+                    busy: y || c || __cpInputDisabled,
+                    getPrompts: () => b.getAllPrompts(),
+                    useSkill: entry => { __cpSkills.attach(entry); ve.current?.focus(); },
+                    compact: () => L("/compact")
                   }), l.jsx(J, {
                     tooltipContent: ye.formatMessage({
                       defaultMessage: "Actions",
@@ -81781,7 +81617,7 @@ function YY({
                       isAgentRunning: y
                     })
                   })]
-                }), !v.isRecording && l.jsx(l.Fragment, {
+                }), l.jsx(l.Fragment, {
                   children: y ? l.jsx("button", {
                     "data-test-id": "stop-button",
                     onClick: N,
@@ -81804,7 +81640,7 @@ function YY({
                   }) : l.jsx("button", {
                     "data-test-id": "send-button",
                     onClick: T,
-                    disabled: !n.trim() && r.length === 0 || r.some(e => e.error) || c || __cpSurfaceBlocked || __cpIsCompacting,
+                    disabled: !n.trim() && r.length === 0 && !__cpSkills?.references.length || r.some(e => e.error) || c || __cpSurfaceBlocked || __cpIsCompacting,
                     className: "inline-flex items-center justify-center relative shrink-0 select-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none disabled:drop-shadow-none font-medium transition-colors h-7 w-7 rounded-lg active:scale-95 " + (u === "skip_all_permission_checks" ? "bg-[#BF8534] hover:bg-[#A06F2C] text-white" : "bg-brand-000 hover:bg-brand-200 text-oncolor-100"),
                     type: "button",
                     "aria-label": ye.formatMessage({
@@ -85455,656 +85291,6 @@ const $X = ({
     })]
   })
 });
-const HX = ({
-  steps: t,
-  isVisible: n,
-  onRemoveStep: s,
-  onClose: r,
-  fullScreen: i = false,
-  currentInterimTranscript: o = "",
-  isSpeechRecording: c = false
-}) => {
-  const u = a.useRef(null);
-  const d = a.useRef(null);
-  const h = a.useRef(null);
-  const [p, m] = a.useState(new Set());
-  a.useEffect(() => {
-    if (h.current) {
-      h.current.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest"
-      });
-    } else if (d.current) {
-      d.current.scrollIntoView({
-        behavior: "smooth",
-        block: "end"
-      });
-    }
-  }, [t.length, o]);
-  if (n) {
-    return l.jsxs(CN.div, {
-      initial: i ? {
-        opacity: 0
-      } : {
-        opacity: 0,
-        x: 300
-      },
-      animate: i ? {
-        opacity: 1
-      } : {
-        opacity: 1,
-        x: 0
-      },
-      exit: i ? {
-        opacity: 0
-      } : {
-        opacity: 0,
-        x: 300
-      },
-      className: i ? "flex flex-col h-full" : "fixed right-0 top-[60px] bottom-0 w-80 bg-white shadow-xl z-40 border-l border-gray-200",
-      children: [!i && l.jsxs("div", {
-        className: "flex flex-col border-b border-gray-200",
-        children: [l.jsxs("div", {
-          className: "flex items-center justify-between p-4",
-          children: [l.jsx("h3", {
-            className: "font-base-bold text-text-100",
-            children: l.jsx(e, {
-              defaultMessage: "Steps ({count})",
-              id: "HLzAq2Ombw",
-              values: {
-                count: t.length
-              }
-            })
-          }), r && l.jsx(Q, {
-            variant: "ghost",
-            size: "icon_sm",
-            onClick: r,
-            className: "hover:bg-bg-500",
-            children: l.jsx(Te, {
-              size: 16
-            })
-          })]
-        }), c && o && l.jsxs("div", {
-          className: "px-4 pb-3 flex items-start gap-2",
-          children: [l.jsx(ls, {
-            size: 12,
-            className: "text-brand-100 mt-1 flex-shrink-0 animate-pulse"
-          }), l.jsx("p", {
-            className: "text-text-300 font-base-sm italic flex-1",
-            children: l.jsx(e, {
-              defaultMessage: "\"{transcript}\"",
-              id: "ICmjyWFB52",
-              values: {
-                transcript: o
-              }
-            })
-          })]
-        })]
-      }), l.jsx("div", {
-        ref: u,
-        className: i ? "flex-1 overflow-y-auto p-2" : "overflow-y-auto h-[calc(100%-60px)] overflow-x-hidden",
-        children: l.jsxs("div", {
-          className: i ? "space-y-1 max-w-3xl mx-auto" : "p-2 space-y-2",
-          children: [t.length === 0 && l.jsx("div", {
-            className: i ? "text-center text-text-400 font-base py-8" : "p-4 text-center text-text-400 font-base",
-            children: l.jsx(e, {
-              defaultMessage: "Click through your task to record each step",
-              id: "vjsFq8zg2Y"
-            })
-          }), t.length > 0 && l.jsx(_S, {
-            children: t.map((n, r) => l.jsx(CN.div, {
-              ref: r === t.length - 1 ? d : null,
-              initial: {
-                opacity: 0,
-                y: 20
-              },
-              animate: {
-                opacity: 1,
-                y: 0
-              },
-              exit: {
-                opacity: 0,
-                x: -100
-              },
-              className: "group relative",
-              children: l.jsxs("div", {
-                className: "rounded-2xl overflow-hidden transition-all hover:bg-bg-300",
-                children: [l.jsxs("div", {
-                  className: "flex items-start justify-between px-3 py-3",
-                  children: [l.jsxs("div", {
-                    className: "flex items-start gap-3",
-                    children: [l.jsx("span", {
-                      className: "flex-shrink-0 flex items-center justify-center w-6 h-6 font-small-bold text-text-100 bg-bg-500 rounded-full",
-                      children: r + 1
-                    }), l.jsxs("div", {
-                      className: "flex-1 pt-0.5",
-                      children: [l.jsx("p", {
-                        className: "text-text-100 font-base flex items-center gap-2",
-                        children: n.isEnhancing ? l.jsx("span", {
-                          className: "inline-block bg-gradient-to-r from-text-400 via-text-200 to-text-400 bg-clip-text text-transparent animate-shimmertext bg-[length:400%_100%]",
-                          children: l.jsx(e, {
-                            defaultMessage: "Loading...",
-                            id: "gjBiyjshwX"
-                          })
-                        }) : n.description
-                      }), n.tabId && l.jsx("p", {
-                        className: "text-text-400 font-small text-xs mt-0.5",
-                        children: l.jsx(e, {
-                          defaultMessage: "Tab {tabId}",
-                          id: "iTW/IIP3mS",
-                          values: {
-                            tabId: n.tabId
-                          }
-                        })
-                      })]
-                    })]
-                  }), s && l.jsx(Q, {
-                    variant: "ghost",
-                    size: "icon_sm",
-                    onClick: () => s(r),
-                    className: "opacity-0 group-hover:opacity-100 hover:bg-bg-500 !h-6 !w-6",
-                    children: l.jsx(Ze, {
-                      size: 12
-                    })
-                  })]
-                }), n.screenshot && n.clickPosition && l.jsx("div", {
-                  className: "px-3 pb-3",
-                  children: l.jsx("div", {
-                    className: "relative w-full h-48 overflow-hidden rounded-xl border-[0.5px] border-border-200",
-                    children: l.jsx(Fb, {
-                      screenshot: `data:image/jpeg;base64,${n.screenshot}`,
-                      coordinates: [n.clickPosition.x, n.clickPosition.y],
-                      viewportDimensions: n.viewportDimensions,
-                      zoomLevel: 2.5,
-                      className: "w-full h-full"
-                    })
-                  })
-                }), n.speechTranscript && l.jsx("div", {
-                  className: "px-3 pb-3",
-                  children: l.jsxs("button", {
-                    onClick: () => {
-                      m(e => {
-                        const t = new Set(e);
-                        if (t.has(r)) {
-                          t.delete(r);
-                        } else {
-                          t.add(r);
-                        }
-                        return t;
-                      });
-                    },
-                    className: "w-full flex items-center gap-2 px-3 py-2 bg-bg-200 hover:bg-bg-300 rounded-lg transition-colors text-left",
-                    children: [l.jsx(ls, {
-                      size: 12,
-                      className: "text-text-300 flex-shrink-0"
-                    }), l.jsx("span", {
-                      className: "text-text-200 font-base-sm flex-1",
-                      children: p.has(r) ? l.jsx("span", {
-                        className: "italic",
-                        children: l.jsx(e, {
-                          defaultMessage: "\"{transcript}\"",
-                          id: "ICmjyWFB52",
-                          values: {
-                            transcript: n.speechTranscript
-                          }
-                        })
-                      }) : l.jsxs(l.Fragment, {
-                        children: [l.jsx("span", {
-                          className: "italic",
-                          children: l.jsx(e, {
-                            defaultMessage: "\"{transcript}\"",
-                            id: "ICmjyWFB52",
-                            values: {
-                              transcript: n.speechTranscript.length > 50 ? `${n.speechTranscript.substring(0, 50)}...` : n.speechTranscript
-                            }
-                          })
-                        }), n.speechTranscript.length > 50 && l.jsx("span", {
-                          className: "text-text-400 ml-1",
-                          children: l.jsx(e, {
-                            defaultMessage: "(click to expand)",
-                            id: "LcKcJVZQc7"
-                          })
-                        })]
-                      })
-                    })]
-                  })
-                })]
-              })
-            }, n.timestamp))
-          }), i && c && l.jsx("div", {
-            ref: h,
-            className: "group relative rounded-2xl overflow-hidden transition-all hover:bg-bg-300",
-            children: l.jsx("div", {
-              className: "flex items-start justify-between px-3 py-3",
-              children: l.jsxs("div", {
-                className: "flex items-start gap-3",
-                children: [l.jsx("span", {
-                  className: "flex-shrink-0 flex items-center justify-center w-6 h-6 font-small-bold text-text-100 bg-bg-500 rounded-full",
-                  children: t.length + 1
-                }), l.jsx("div", {
-                  className: "flex-1 pt-0.5",
-                  children: l.jsx("p", {
-                    className: "text-text-100 font-base flex items-center gap-2",
-                    children: o ? l.jsx("span", {
-                      className: "inline-block bg-gradient-to-r from-text-400 via-text-200 to-text-400 bg-clip-text text-transparent animate-shimmertext bg-[length:400%_100%]",
-                      children: l.jsx(e, {
-                        defaultMessage: "\"{transcript}\"",
-                        id: "ICmjyWFB52",
-                        values: {
-                          transcript: o
-                        }
-                      })
-                    }) : l.jsx("span", {
-                      className: "inline-block bg-gradient-to-r from-text-400 via-text-200 to-text-400 bg-clip-text text-transparent animate-shimmertext bg-[length:400%_100%]",
-                      children: l.jsx(e, {
-                        defaultMessage: "Listening...",
-                        id: "YAeW6K6mK9"
-                      })
-                    })
-                  })
-                })]
-              })
-            })
-          })]
-        })
-      }), !i && t.length > 0 && l.jsx("div", {
-        className: "absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200",
-        children: l.jsx("button", {
-          className: "w-full py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-base-bold",
-          children: l.jsx(e, {
-            defaultMessage: "Save as Teach Claw",
-            id: "ZpE0fwR7on"
-          })
-        })
-      })]
-    });
-  } else {
-    return null;
-  }
-};
-const BX = ({
-  recordingState: n,
-  isSpeechRecording: s,
-  isSpeechSupported: r,
-  hasSpeechPermission: i,
-  currentInterimTranscript: o,
-  onStop: c,
-  onTogglePause: u,
-  onToggleSpeech: d,
-  onRemoveStep: h,
-  onSave: p,
-  createMessage: m,
-  isGeneratingSummary: g,
-  setIsGeneratingSummary: y,
-  currentUrl: v,
-  pageTitle: x
-}) => {
-  const b = t();
-  const [w, k] = a.useState(false);
-  const C = a.useMemo(() => {
-    if (!v) {
-      return "";
-    }
-    try {
-      return new URL(v).hostname;
-    } catch {
-      return "";
-    }
-  }, [v]);
-  const _ = a.useMemo(() => C ? `https://www.google.com/s2/favicons?domain=${C}&sz=32` : "", [C]);
-  const M = a.useCallback(async () => {
-    y(true);
-    let e = "";
-    if (n.steps.length > 0) {
-      try {
-        const {
-          generateWorkflowSummary: t
-        } = await f(async () => {
-          const {
-            generateWorkflowSummary: e
-          } = await Promise.resolve().then(() => pQ);
-          return {
-            generateWorkflowSummary: e
-          };
-        }, undefined);
-        e = await t(n.steps, m, true);
-      } catch (r) {}
-    }
-    y(false);
-    let t = n.steps;
-    if (o && o.trim()) {
-      const e = {
-        action: "narration",
-        description: `Note: "${o}"`,
-        speechTranscript: o,
-        timestamp: Date.now()
-      };
-      t = [...t, e];
-    }
-    const s = t.map(e => ({
-      ...e,
-      screenshot: undefined
-    }));
-    p(s, e);
-  }, [n.steps, m, o, y, p]);
-  return l.jsxs("div", {
-    className: "flex flex-col h-full bg-bg-100",
-    children: [l.jsxs("div", {
-      className: "flex items-center justify-between px-4 pt-3 pb-3",
-      children: [l.jsxs("div", {
-        className: "flex items-center gap-2",
-        children: [_ && !w ? l.jsx("img", {
-          src: _,
-          className: "w-4 h-4",
-          alt: "",
-          onError: () => k(true)
-        }) : l.jsx(Vn, {
-          size: 16,
-          className: "text-text-300"
-        }), l.jsx("span", {
-          className: "text-text-200 font-base-sm truncate max-w-[200px]",
-          children: x || C
-        })]
-      }), l.jsx("button", {
-        onClick: c,
-        className: "p-1.5 rounded-md transition-colors text-text-300 hover:bg-bg-300 hover:text-text-100",
-        "aria-label": b.formatMessage({
-          defaultMessage: "Close",
-          id: "rbrahOGMC3"
-        }),
-        children: l.jsx(rt, {
-          size: 12
-        })
-      })]
-    }), l.jsx("div", {
-      className: "flex-1 overflow-y-auto",
-      children: l.jsx(HX, {
-        steps: n.steps,
-        isVisible: true,
-        onRemoveStep: h,
-        fullScreen: true,
-        currentInterimTranscript: o,
-        isSpeechRecording: s
-      })
-    }), l.jsx("div", {
-      className: "mx-auto mb-3 max-w-3xl w-full px-3",
-      children: l.jsx("div", {
-        className: "bg-bg-000 border-[0.5px] border-border-300 hover:border-border-200 rounded-[14px] relative z-30 transition-colors focus-within:outline-none",
-        style: {
-          boxShadow: "0 4px 20px 0 rgba(0, 0, 0, 0.04)",
-          outline: "none"
-        },
-        children: l.jsxs("div", {
-          className: "flex flex-col gap-2 px-3 py-3",
-          children: [l.jsxs("div", {
-            className: "grid grid-cols-3 gap-2",
-            children: [l.jsx(J, {
-              tooltipContent: b.formatMessage({
-                defaultMessage: "Discard",
-                id: "nmpevlUATU"
-              }),
-              side: "top",
-              children: l.jsx(Q, {
-                variant: "secondary",
-                size: "default",
-                onClick: () => {
-                  c();
-                },
-                "aria-label": b.formatMessage({
-                  defaultMessage: "Discard",
-                  id: "nmpevlUATU"
-                }),
-                className: "w-full px-0 min-w-0",
-                children: l.jsx(Ze, {
-                  size: 20
-                })
-              })
-            }), l.jsx(J, {
-              tooltipContent: n.isPaused ? b.formatMessage({
-                defaultMessage: "Resume",
-                id: "3y9DGgura7"
-              }) : b.formatMessage({
-                defaultMessage: "Pause",
-                id: "tFFMkFDBMO"
-              }),
-              side: "top",
-              children: l.jsx(Q, {
-                variant: "secondary",
-                size: "default",
-                onClick: u,
-                "aria-label": n.isPaused ? b.formatMessage({
-                  defaultMessage: "Resume",
-                  id: "3y9DGgura7"
-                }) : b.formatMessage({
-                  defaultMessage: "Pause",
-                  id: "tFFMkFDBMO"
-                }),
-                className: "w-full px-0 min-w-0",
-                children: n.isPaused ? l.jsx(Jn, {
-                  size: 20
-                }) : l.jsx(jl, {
-                  size: 20,
-                  weight: "light"
-                })
-              })
-            }), r && l.jsx(J, {
-              tooltipContent: s ? b.formatMessage({
-                defaultMessage: "Turn off voice narration",
-                id: "Jiou5flQWh"
-              }) : i ? b.formatMessage({
-                defaultMessage: "Turn on voice narration",
-                id: "FKVVjBA/2e"
-              }) : b.formatMessage({
-                defaultMessage: "Microphone permission needed",
-                id: "FPK1O1X8S1"
-              }),
-              side: "top",
-              children: l.jsx(Q, {
-                variant: "secondary",
-                size: "default",
-                onClick: d,
-                "aria-label": b.formatMessage({
-                  defaultMessage: "Toggle voice narration",
-                  id: "Yxxj6rmlSW"
-                }),
-                className: "w-full px-0 min-w-0 " + (s ? "bg-brand-100 text-oncolor-100 border-brand-100" : ""),
-                children: s ? l.jsx(it, {
-                  size: 20,
-                  weight: "light"
-                }) : l.jsx(Cl, {
-                  size: 20,
-                  weight: "light"
-                })
-              })
-            })]
-          }), l.jsx(Q, {
-            variant: "primary",
-            size: "default",
-            onClick: M,
-            disabled: g || n.steps.length === 0,
-            "aria-label": b.formatMessage({
-              defaultMessage: "Done",
-              id: "JXdbo8Vnlw"
-            }),
-            className: "w-full",
-            children: g ? l.jsx(e, {
-              defaultMessage: "Generating shortcut...",
-              id: "9qWxtxsjAd"
-            }) : l.jsx(e, {
-              defaultMessage: "Done",
-              id: "JXdbo8Vnlw"
-            })
-          })]
-        })
-      })
-    })]
-  });
-};
-function UX({
-  isOpen: n,
-  onVoiceOver: s,
-  onClose: r,
-  currentUrl: i,
-  pageTitle: o,
-  hasMicrophonePermission: c
-}) {
-  const u = t();
-  const d = a.useMemo(() => {
-    if (!i) {
-      return "";
-    }
-    try {
-      return new URL(i).hostname;
-    } catch {
-      return "";
-    }
-  }, [i]);
-  const h = a.useMemo(() => d ? `https://www.google.com/s2/favicons?domain=${d}&sz=32` : "", [d]);
-  const [p, m] = a.useState(false);
-  const [f, g] = a.useState(c);
-  a.useEffect(() => {
-    if (!n) {
-      return;
-    }
-    (async () => {
-      try {
-        const e = await navigator.permissions.query({
-          name: "microphone"
-        });
-        g(e.state === "granted");
-        e.onchange = () => {
-          g(e.state === "granted");
-        };
-      } catch {
-        g(c);
-      }
-    })();
-  }, [n, c]);
-  const y = a.useCallback(async () => {
-    const e = await chrome.tabs.getCurrent();
-    const t = e?.id;
-    const [n] = await chrome.tabs.query({
-      active: true,
-      currentWindow: true
-    });
-    const s = n?.id || t;
-    const r = chrome.runtime.getURL(`options.html#permissions?requestMicrophone=true&returnTabId=${s}`);
-    chrome.tabs.create({
-      url: r
-    });
-  }, []);
-  const v = a.useCallback(() => {
-    s();
-  }, [s]);
-  if (n) {
-    return l.jsxs("div", {
-      className: "flex flex-col h-full bg-bg-100",
-      children: [l.jsxs("div", {
-        className: "flex items-center justify-between px-4 pt-3 pb-3",
-        children: [l.jsxs("div", {
-          className: "flex items-center gap-2",
-          children: [h && !p ? l.jsx("img", {
-            src: h,
-            className: "w-4 h-4",
-            alt: "",
-            onError: () => m(true)
-          }) : l.jsx(Vn, {
-            size: 16,
-            className: "text-text-300"
-          }), l.jsx("span", {
-            className: "text-text-200 font-base-sm truncate max-w-[200px]",
-            children: o || d
-          })]
-        }), l.jsx("button", {
-          onClick: r,
-          className: "p-1.5 rounded-md transition-colors text-text-300 hover:bg-bg-300 hover:text-text-100",
-          "aria-label": u.formatMessage({
-            defaultMessage: "Close",
-            id: "rbrahOGMC3"
-          }),
-          children: l.jsx(rt, {
-            size: 12
-          })
-        })]
-      }), l.jsx("div", {
-        className: "flex-1 flex items-center justify-center px-4",
-        children: l.jsxs("div", {
-          className: "max-w-md w-full flex flex-col items-center text-center space-y-6",
-          children: [l.jsx("div", {
-            className: "w-full flex items-center justify-center",
-            children: l.jsx("img", {
-              src: "/assets/record-workflow-hero-CjmRJsCN.png",
-              alt: u.formatMessage({
-                defaultMessage: "Teach Claw your workflow",
-                id: "83Jawm3PD0"
-              }),
-              className: "w-[360px] h-auto"
-            })
-          }), l.jsxs("div", {
-            className: "space-y-2",
-            children: [l.jsx("h2", {
-              className: "font-base-bold text-text-100",
-              children: l.jsx(e, {
-                defaultMessage: "Teach Claw your workflow",
-                id: "83Jawm3PD0"
-              })
-            }), l.jsx("p", {
-              className: "text-text-300 font-base max-w-[280px] mx-auto",
-              children: f ? l.jsx(e, {
-                defaultMessage: "Go through the steps as if you're teaching a new teammate. Claw will learn the process and repeat it for you.",
-                id: "lbjPYg5eW9"
-              }) : l.jsx(e, {
-                defaultMessage: "Enable your microphone to narrate as you demonstrate the workflow. Claw will learn the process and repeat it for you.",
-                id: "FWGJ6cHLeQ"
-              })
-            })]
-          })]
-        })
-      }), l.jsx("div", {
-        className: "mx-auto mb-3 max-w-3xl w-full px-3",
-        children: l.jsx("div", {
-          className: "bg-bg-000 border-[0.5px] border-border-300 hover:border-border-200 rounded-[14px] relative z-30 transition-colors focus-within:outline-none",
-          style: {
-            boxShadow: "0 4px 20px 0 rgba(0, 0, 0, 0.04)",
-            outline: "none"
-          },
-          children: l.jsx("div", {
-            className: "flex flex-col gap-2 px-3 py-3",
-            children: f ? l.jsxs(Q, {
-              variant: "primary",
-              size: "default",
-              onClick: v,
-              className: "w-full justify-center bg-always-black text-oncolor-100 hover:bg-always-black/90",
-              children: [l.jsx(it, {
-                size: 16,
-                weight: "fill",
-                className: "mr-2"
-              }), l.jsx(e, {
-                defaultMessage: "Start recording",
-                id: "QpxPqx4skB"
-              })]
-            }) : l.jsxs(Q, {
-              variant: "primary",
-              size: "default",
-              onClick: y,
-              className: "w-full justify-center bg-always-black text-oncolor-100 hover:bg-always-black/90",
-              children: [l.jsx(it, {
-                size: 16,
-                weight: "fill",
-                className: "mr-2"
-              }), l.jsx(e, {
-                defaultMessage: "Enable microphone",
-                id: "afNc7fLowL"
-              })]
-            })
-          })
-        })
-      })]
-    });
-  } else {
-    return null;
-  }
-}
 const ZX = new class {
   estimateTokenCountFromValue(e) {
     const t = 1600;
@@ -86437,7 +85623,8 @@ class WX {
   }
   prepareMessagesForAPI(e) {
     const t = [];
-    for (const n of e) {
+    for (const raw of e) {
+      const n = raw.skillReferences?.length ? { ...raw, content: providerSkillContent(raw) } : raw;
       if (!!n.content && (typeof n.content != "string" || n.content.trim() !== "") && (!Array.isArray(n.content) || n.content.length !== 0) && !!("role" in n) && (n.role === "user" || n.role === "assistant")) {
         t.push({
           role: n.role,
@@ -87822,171 +87009,6 @@ async function uQ(e, t) {
     return "";
   }
 }
-function dQ(e) {
-  if (e.startsWith("iVBORw0KGgo")) {
-    return "image/png";
-  } else if (e.startsWith("/9j/")) {
-    return "image/jpeg";
-  } else if (e.startsWith("UklGR")) {
-    return "image/webp";
-  } else if (e.startsWith("R0lGOD")) {
-    return "image/gif";
-  } else {
-    return "image/png";
-  }
-}
-async function hQ(e, t) {
-  try {
-    const n = function (e) {
-      const t = e.action || "click";
-      const n = e.attributes.class || "";
-      const s = n.split(/\s+/).filter(e => e).filter(e => e.includes("btn") || e.includes("button") || e.includes("menu") || e.includes("nav") || e.includes("submit") || e.includes("close") || e.includes("icon") || e.includes("toggle") || e.includes("dropdown") || e.includes("modal") || e.includes("search") || e.includes("login") || e.includes("save") || e.includes("delete")).join(", ");
-      const r = e.speechTranscript ? `\n\nUSER'S NARRATION (spoken while performing this action):\n"${e.speechTranscript}"\n\nIMPORTANT: The user's spoken words provide valuable context about their intent. Use this narration to understand what they're trying to do and create a more accurate description. The user's words should take priority over inferred meanings.` : "";
-      return `<element_clicked>\nHTML Element: ${e.tagName.toUpperCase()}\nVisible Text: "${e.text || ""}"\n${e.text && e.text.length <= 3 ? `Note: This might be an icon character (${e.text === "×" ? "close" : e.text === "☰" ? "menu" : "icon"})` : ""}${r}\n\nCurrent Page Context:\n- Page Title: ${e.pageTitle || "unknown"}\n- Page URL: ${e.url || "unknown"}\n\nAll Element Attributes (use these to understand purpose):\n- ID: ${e.attributes.id || "none"}\n- Classes: ${n || "none"}\n${s ? `- Semantic Classes Found: ${s}` : ""}\n- Name: ${e.attributes.name || "none"}\n- Type: ${e.attributes.type || "none"}\n- Role: ${e.attributes.role || "none"}\n- Href: ${e.attributes.href || "none"}\n\nAccessibility & Tooltip Information (PRIORITIZE THESE):\n- Aria-Label: "${e.attributes["aria-label"] || ""}"\n- Title/Tooltip: "${e.attributes.title || ""}"\n- Data-Tooltip: "${e.attributes["data-tooltip"] || ""}"\n- Data-Tip: "${e.attributes["data-tip"] || ""}"\n- Aria-Description: "${e.attributes["aria-description"] || ""}"\n- Placeholder: "${e.attributes.placeholder || ""}"\n- Alt Text: "${e.attributes.alt || ""}"\n- Value: "${e.attributes.value || ""}"\n\nIMPORTANT ANALYSIS STEPS:\n1. If there's meaningful visible text (>3 chars), use it\n2. If text is an icon (×, ☰, ⋮, etc.), check tooltips/aria-labels\n3. Look at class names for hints (e.g., "submit-btn" → submit button)\n4. Check ID for purpose (e.g., "user-menu" → user menu)\n5. For inputs, use placeholder or name to understand the field\n6. Consider the page context (e.g., on login page, a button is likely "Sign in")\n\nUser Action: ${t}\n\nINSTRUCTION NEEDED:\nGenerate a clear action instruction starting with "Click on" (or "Type"/"Select" if appropriate).\nThe instruction should tell someone exactly what to click/type to replicate this action.\nRemember: Start with "Click on" for clickable elements!`;
-    }(e);
-    let s = n;
-    if (e.screenshot) {
-      s = [{
-        type: "text",
-        text: n + "\n\nIMPORTANT: Look at the screenshot with the blue highlight box. What is the user clicking on? Use what you SEE in the image to create a better description."
-      }, {
-        type: "image",
-        source: {
-          type: "base64",
-          media_type: dQ(e.screenshot),
-          data: e.screenshot
-        }
-      }];
-    }
-    const r = [{
-      role: "user",
-      content: s
-    }];
-    r.push({
-      role: "assistant",
-      content: "Here is the action instruction:\n\n<description>"
-    });
-    return function (e) {
-      if (!e.content || e.content.length === 0) {
-        return "";
-      }
-      const t = e.content.filter(e => e.type === "text").map(e => "text" in e ? e.text : "").join("\n");
-      const n = t.match(/<description>(.*?)<\/description>/s);
-      if (n && n[1]) {
-        return n[1].trim();
-      }
-      const s = t.match(/^(.*?)<\/description>/s);
-      if (s && s[1]) {
-        return s[1].trim();
-      } else {
-        return "";
-      }
-    }(await t({
-      maxTokens: 64,
-      messages: r,
-      system: await __cpReadBuiltInPromptOverride("workflowStepPrompt") || "You are generating step-by-step instructions to teach Claw how to automate browser tasks.\n\nYour task: Create a clear, actionable instruction based on WHAT YOU SEE in the screenshot and what the USER SAID.\n\nPRIORITY: If the user provided spoken narration, USE THEIR WORDS as the primary source for understanding intent.\n\nCRITICAL RULES FOR SCREENSHOTS:\n1. A BLUE CIRCLE shows EXACTLY where the user clicked\n2. Look at what's INSIDE or NEAR the blue circle\n3. Describe what you SEE - icons, buttons, text, symbols\n4. IGNORE the HTML element info if it's generic (like DIV, SPAN, etc.)\n5. NEVER say \"Click on div element\" or \"Click on span element\"\n6. If you can't see clear text, describe the icon/button visually\n\nWHAT TO LOOK FOR IN THE BLUE CIRCLE:\n- Icon buttons (⋮ three dots, ⚙️ gear, × close, ☰ menu, ⭐ star, ↩️ reply, etc.)\n- Text on buttons (\"Save\", \"Submit\", \"Next\", etc.)\n- Form fields (input boxes, dropdowns)\n- Links (usually underlined text)\n- Images or profile pictures\n\nMANDATORY FORMAT:\n- For buttons/icons: Start with \"Click on\"\n- For text fields: Start with \"Type\"\n- For dropdowns: Start with \"Select\"\n\nFORMAT RULES:\n1. ALWAYS start with \"Click on\" for clickable things\n2. Describe what you SEE, not HTML tags\n3. Keep under 50 characters\n4. Be specific about icons (\"Click on star icon\", \"Click on three-dot menu\")\n\nEXAMPLES OF GOOD DESCRIPTIONS:\n- <description>Click on three-dot menu</description>\n- <description>Click on star icon</description>\n- <description>Click on reply button</description>\n- <description>Click on profile picture</description>\n- <description>Click on close button</description>\n- <description>Click on settings icon</description>\n- <description>Click on menu icon</description>\n\nEXAMPLES OF BAD DESCRIPTIONS (NEVER DO THIS):\n- <description>Click on div element</description> ❌ (use what you SEE)\n- <description>Click on span</description> ❌ (describe the icon/button)\n- <description>Navigate to menu</description> ❌ (say \"Click on\")\n\nCRITICAL - IF YOU CAN'T SEE WHAT WAS CLICKED:\n- If the blue circle is on a blank/white area → <description>Click here</description>\n- If you can't see any clear button, icon, or text at the click point → <description>Click here</description>\n- If the area looks empty or ambiguous → <description>Click here</description>\n- NEVER EVER make up details from context (like email subjects, names, etc.)\n- DO NOT use information from OTHER parts of the screenshot to guess what was clicked\n- DO NOT assume based on page context what the user clicked\n- ONLY describe what you can ACTUALLY SEE at the blue circle location\n- When in doubt, always use \"Click here\"",
-      modelClass: "small_fast"
-    }));
-  } catch (n) {
-    return "";
-  }
-}
-const pQ = Object.freeze(Object.defineProperty({
-  __proto__: null,
-  generateConversationTitle: cQ,
-  generateShortcutName: uQ,
-  generateWorkflowStepDescription: hQ,
-  generateWorkflowSummary: async function (e, t, n = false) {
-    try {
-      if (!e || e.length === 0) {
-        return "";
-      }
-      const s = e.map((e, t) => `${t + 1}. ${e.description}`).join("\n");
-      const r = e.map(e => e.speechTranscript).filter(e => e).join(" ");
-      const i = r ? `\n\nUSER'S SPOKEN NARRATION DURING DEMONSTRATION:\n"${r}"\n\nCRITICAL: The user's spoken words reveal their TRUE INTENT. Use this narration as the PRIMARY source to understand what they want to accomplish. The speech explains the "why" behind the actions.` : "";
-      const o = [{
-        type: "text",
-        text: `Here is a sequence of browser automation steps that were just recorded:\n\n${s}${i}${n ? "\n\nCRITICAL: You have screenshots for each action, but these screenshots will NOT be saved. Therefore, you MUST describe what you see in the screenshots in EXTENSIVE DETAIL. Be extremely specific about:\n- Exact visual elements and UI components shown\n- Precise locations and layouts\n- Text content visible in screenshots\n- Button labels, icons, and interactive elements\n- Any visual patterns or design elements\n- Complete context needed to recreate these actions without seeing the screenshots\n\nYour descriptions must be so detailed that someone could perform these exact actions without ever seeing the original screenshots." : "\n\nIMPORTANT: You have screenshots showing each action. Use them to understand the context and create a clear, actionable prompt."}\n\nBased on these steps${r ? " and the user's spoken narration" : ""} and the detailed screenshots, generate a clear, actionable prompt that describes what task is being accomplished and what the goal is.`
-      }];
-      const a = e.filter(e => e.screenshot);
-      for (const e of a) {
-        if (e.screenshot) {
-          const t = dQ(e.screenshot);
-          o.push({
-            type: "image",
-            source: {
-              type: "base64",
-              media_type: t,
-              data: e.screenshot
-            }
-          });
-        }
-      }
-      const l = [{
-        role: "user",
-        content: o
-      }];
-      l.push({
-        role: "assistant",
-        content: "I'll analyze this workflow and create a reusable prompt.\n\n<inputs>"
-      });
-      const c = function (e) {
-        if (!e.content || e.content.length === 0) {
-          return {
-            inputs: [],
-            prompt: "",
-            rawResponse: ""
-          };
-        }
-        const t = e.content.filter(e => e.type === "text").map(e => "text" in e ? e.text : "").join("\n");
-        const n = t.match(/<inputs>([\s\S]*?)<\/inputs>/);
-        const s = [];
-        if (n && n[1]) {
-          const e = n[1].split("\n").filter(e => e.trim().startsWith("-"));
-          for (const t of e) {
-            const e = t.match(/-\s*([^:]+):\s*(.*)/);
-            if (e) {
-              s.push({
-                name: e[1].trim(),
-                description: e[2].trim()
-              });
-            }
-          }
-        }
-        let r = "";
-        const i = t.match(/<prompt>([\s\S]*?)<\/prompt>/);
-        if (i && i[1]) {
-          r = i[1].trim();
-        } else {
-          const e = t.match(/<summary>([\s\S]*?)<\/summary>/);
-          r = e && e[1] ? e[1].trim() : t.replace(/<inputs>[\s\S]*?<\/inputs>/g, "").replace(/<\/?prompt>/g, "").trim();
-        }
-        return {
-          inputs: s,
-          prompt: r,
-          rawResponse: t
-        };
-      }(await t({
-        maxTokens: 512,
-        messages: l,
-        system: await __cpReadBuiltInPromptOverride("workflowSummaryPrompt") || "You are analyzing a recorded browser automation demonstration to understand the user's semantic intent and create a REUSABLE workflow prompt.\n\nCRITICAL RULES:\n1. The user's SPOKEN NARRATION is the PRIMARY source of truth - use their words to understand intent\n2. Capture SEMANTIC INTENT, not exact actions (e.g., \"enter the price\" not \"enter 24.99\")\n3. Identify DYNAMIC INPUTS that will change each time the workflow runs\n\nYour goal: Create a prompt that Claw can use to repeat this workflow with DIFFERENT inputs each time.\n\nDYNAMIC INPUT DETECTION:\n- ANY specific values the user entered (prices, names, emails, dates, quantities, etc.) are DYNAMIC\n- Replace specific values with descriptive placeholders\n- Add elicitation questions at the START of the prompt to gather these inputs\n\nFORMAT YOUR OUTPUT AS:\n<inputs>\n[List each dynamic input that needs to be collected before running the workflow]\n- Input name: Description of what this input is for\n</inputs>\n\n<prompt>\n[The reusable prompt that references the inputs and describes the workflow semantically]\n</prompt>\n\nEXAMPLES:\n\nUser recorded: Entering \"24.99\" in a price field, then clicking submit\nOUTPUT:\n<inputs>\n- Price: The price value to enter\n</inputs>\n<prompt>\nEnter the price in the price field and submit the form.\n</prompt>\n\nUser recorded: Searching for \"flights to Paris for March 15-20\"\nOUTPUT:\n<inputs>\n- Destination: Where to fly to\n- Travel dates: The departure and return dates\n</inputs>\n<prompt>\nSearch for round-trip flights to the destination for the specified travel dates.\n</prompt>\n\nUser recorded: Filling a form with \"John Smith\", \"john@email.com\", \"555-1234\"\nOUTPUT:\n<inputs>\n- Name: Full name for the form\n- Email: Email address\n- Phone: Phone number\n</inputs>\n<prompt>\nFill out the contact form with the provided name, email, and phone number, then submit.\n</prompt>\n\nBAD OUTPUTS (too specific - DO NOT DO THIS):\n- \"Enter 24.99 in the price field\" ❌\n- \"Search flights to Paris for March 15-20\" ❌\n- \"Enter John Smith in the name field\" ❌\n\nGOOD OUTPUTS (semantic and reusable):\n- \"Enter the price in the price field\" ✓\n- \"Search for flights to the destination\" ✓\n- \"Enter the name in the name field\" ✓\n\nRemember: The workflow should be reusable with DIFFERENT inputs each time.",
-        model: undefined
-      }));
-      const u = function (e) {
-        if (e.inputs.length === 0) {
-          return e.prompt;
-        } else {
-          return `Before running this workflow, please provide the following information:\n${e.inputs.map(e => `- ${e.name}: ${e.description}`).join("\n")}\n\n${e.prompt}`;
-        }
-      }(c);
-      return u;
-    } catch (s) {
-      return "";
-    }
-  }
-}, Symbol.toStringTag, {
-  value: "Module"
-}));
 function mQ(e, t, n, s) {
   if (t === "system" || t === "non-script") {
     const n = ["navigate", "update_plan", "TodoWrite", "turn_answer_start"];
@@ -88150,6 +87172,7 @@ function CQ({
   model: i,
   modelRef: o,
   onPermissionRequired: l,
+  onProposeSkill: __cpProposeSkill,
   tabId: c,
   currentDomain: u,
   currentUrl: d,
@@ -88504,6 +87527,7 @@ function CQ({
     q("");
   }, []);
   const xe = a.useCallback((e, t = false) => {
+    if (e.skillReferences?.length) e = { ...e, content: providerSkillContent(e) };
     const n = e.role;
     if (typeof e.content == "string") {
       if (t) {
@@ -89019,7 +88043,7 @@ function CQ({
     };
   }, [ke, l, c, x, f]);
   const __cpPermissionRetryingToolExecutor = Se;
-  const je = a.useCallback(async (e, t, i, a, l, u = false) => {
+  const je = a.useCallback(async (e, t, i, a, l, u = false, __cpSkillRefs = []) => {
     if (!ee.current) {
       throw new Error("Client not initialized");
     }
@@ -89141,6 +88165,7 @@ function CQ({
           type: "text",
           text: e
         }] : [],
+        ...(__cpSkillRefs.length && { skillReferences: __cpSkillRefs }),
         ...(a && {
           isDomainTransitionMessage: true
         })
@@ -89277,10 +88302,12 @@ function CQ({
       I = me(e.url);
     } catch (U) {}
     let D = null;
+    const __cpSkillToolsEnabled = typeof __cpProposeSkill === "function";
     try {
       D = await Bt(ce.current, {
         tabId: c
       });
+      if (__cpSkillToolsEnabled) D = [...D, ...nativeSkillTools];
     } catch (U) {
       const e = _Q(U);
       z(e);
@@ -89494,8 +88521,19 @@ function CQ({
                         is_error: true
                       }));
                     } else {
-                      const e = await Se(s, I, y);
-                      i = e.toolResults;
+                      const __cpSkillResults = [];
+                      const __cpBrowserCalls = [];
+                      for (const call of s) {
+                        if (__cpSkillToolsEnabled && nativeSkillTools.some(tool => tool.name === call.name)) {
+                          try {
+                            __cpSkillResults.push({ type: "tool_result", tool_use_id: call.id, content: await executeNativeSkillTool(call, __cpLoadSkills, __cpProposeSkill) });
+                          } catch (error) {
+                            __cpSkillResults.push({ type: "tool_result", tool_use_id: call.id, content: String(error.message || error), is_error: true });
+                          }
+                        } else __cpBrowserCalls.push(call);
+                      }
+                      const e = await Se(__cpBrowserCalls, I, y);
+                      i = [...__cpSkillResults, ...e.toolResults];
                       r = e.lastTabContext;
                       ne.current;
                     }
@@ -89695,13 +88733,15 @@ function CQ({
         }, l);
       } while (f && g < m);
     }
-  }, [c, K, ge, o, b, E, V, G, me, be, de, ue?.account.uuid, n, h, m, Se, p, we, x, s, r, Me, Ce, _e, f]);
-  const Ee = a.useCallback(async (e, t, n, r) => {
+  }, [c, K, ge, o, b, E, V, G, me, be, de, ue?.account.uuid, n, h, m, Se, p, we, x, s, r, Me, Ce, _e, f, __cpProposeSkill]);
+  const Ee = a.useCallback(async (e, t, n, r, __cpSkillRefs) => {
+    const __cpReferences = serializeSkillReferences(__cpSkillRefs);
     const __cpSendSignature = JSON.stringify({
       message: String(e || ""),
       attachmentCount: Array.isArray(t) ? t.length : 0,
       attachmentIds: Array.isArray(t) ? t.map(e => String(e?.id || "")).join("|") : "",
       hasSelectionScreenshot: !!n,
+      skills: __cpReferences.map(e => e.id),
       isDomainTransitionMessage: !!r,
       sessionId: s || "",
       model: o.current
@@ -89736,7 +88776,7 @@ function CQ({
         i.setAttribute("session_id", s || "");
         i.setAttribute("permissions", x);
         i.setAttribute("model", o.current);
-        return await je(e, t, n, r, i, false);
+        return await je(e, t, n, r, i, false, __cpReferences);
       });
       return true;
     } catch (i) {
@@ -92443,7 +91483,8 @@ function __cpSerializeSessionMessage(e) {
     return null;
   }
   const n = __cpSerializeSessionContent(e.content);
-  if (Array.isArray(n) && n.length === 0 || typeof n == "string" && !n.trim()) {
+  const __cpSkillRefs = e.skillReferences?.length ? serializeSkillReferences(e.skillReferences) : [];
+  if (!__cpSkillRefs.length && (Array.isArray(n) && n.length === 0 || typeof n == "string" && !n.trim())) {
     return null;
   }
   const s = {
@@ -92456,6 +91497,7 @@ function __cpSerializeSessionMessage(e) {
   if (e._syntheticResult === true) {
     s._syntheticResult = true;
   }
+  if (__cpSkillRefs.length) s.skillReferences = __cpSkillRefs;
   if (e.isCompactSummary === true) {
     s.isCompactSummary = true;
   }
@@ -93533,1320 +92575,6 @@ function KQ() {
   }, [e, o, n]);
   return r;
 }
-class JQ {
-  static instance = null;
-  static getInstance() {
-    JQ.instance ||= new JQ();
-    return JQ.instance;
-  }
-  async injectElementSelector(e) {
-    return new Promise(t => {
-      const n = async (s, r) => {
-        if (r.tab?.id === e && s.type === "ELEMENT_SELECTION") {
-          chrome.runtime.onMessage.removeListener(n);
-          if (s.cancelled) {
-            t(null);
-          } else if (s.elementInfo) {
-            const n = r.tab?.id || e;
-            t({
-              element: s.elementInfo,
-              url: s.url || "",
-              timestamp: Date.now(),
-              tabId: n,
-              viewportWidth: s.viewportWidth,
-              viewportHeight: s.viewportHeight,
-              clickCoordinates: s.clickCoordinates,
-              typedText: s.typedText,
-              typedInElement: s.typedInElement
-            });
-          }
-        }
-        if (s.type === "CANCEL_ELEMENT_SELECTOR") {
-          chrome.runtime.onMessage.removeListener(n);
-          t(null);
-        }
-      };
-      chrome.runtime.onMessage.addListener(n);
-      setTimeout(() => {
-        chrome.runtime.onMessage.removeListener(n);
-        t(null);
-      }, 60000);
-      chrome.scripting.executeScript({
-        target: {
-          tabId: e
-        },
-        func: () => {
-          const e = window;
-          if (e.__clickListenerActive) {
-            return;
-          }
-          e.__clickListenerActive = true;
-          const t = n => {
-            if (n.type === "CANCEL_ELEMENT_SELECTOR") {
-              document.removeEventListener("click", c, true);
-              document.removeEventListener("keydown", u, true);
-              document.removeEventListener("keydown", l, true);
-              document.removeEventListener("focus", a, true);
-              chrome.runtime.onMessage.removeListener(t);
-              e.__clickListenerActive = false;
-              e.__keystrokeListenersActive = false;
-            }
-          };
-          chrome.runtime.onMessage.addListener(t);
-          let n = false;
-          let s = [];
-          let r = null;
-          const i = e => e.className && e.className !== null ? typeof e.className == "object" && "baseVal" in e.className ? e.className.baseVal || "" : String(e.className) : "";
-          const o = !e.__keystrokeListenersActive;
-          const a = e => {
-            const t = e.target;
-            if (r && t !== r && s.length > 0) {
-              const e = i(r);
-              chrome.runtime.sendMessage({
-                type: "KEYSTROKE_UPDATE",
-                text: s.join(""),
-                element: {
-                  tagName: r.tagName.toLowerCase(),
-                  selector: r.id ? `#${r.id}` : e ? `${r.tagName.toLowerCase()}.${e.trim().split(/\s+/).join(".")}` : r.tagName.toLowerCase(),
-                  name: r.getAttribute("name") || r.getAttribute("placeholder") || r.getAttribute("aria-label") || ""
-                },
-                isFinal: true
-              });
-              s = [];
-            }
-            r = t;
-          };
-          if (o) {
-            document.addEventListener("focus", a, true);
-          }
-          const l = e => {
-            if (e.target && e.target.tagName && ["INPUT", "TEXTAREA"].includes(e.target.tagName.toUpperCase())) {
-              r = e.target;
-            }
-            if (!r) {
-              return;
-            }
-            const t = r.tagName.toLowerCase();
-            if (t !== "textarea" && (t !== "input" || !!["submit", "button", "checkbox", "radio", "file"].includes(r.type)) && r.getAttribute("contenteditable") !== "true") {
-              return;
-            }
-            const n = e.key;
-            if (n === "Backspace") {
-              s.pop();
-              const e = i(r);
-              chrome.runtime.sendMessage({
-                type: "KEYSTROKE_UPDATE",
-                text: s.join(""),
-                element: {
-                  tagName: r.tagName.toLowerCase(),
-                  selector: r.id ? `#${r.id}` : e ? `${r.tagName.toLowerCase()}.${e.trim().split(/\s+/).join(".")}` : r.tagName.toLowerCase(),
-                  name: r.getAttribute("name") || r.getAttribute("placeholder") || r.getAttribute("aria-label") || ""
-                }
-              });
-              return;
-            }
-            if (n === "Enter") {
-              s.push("\n");
-              const e = i(r);
-              chrome.runtime.sendMessage({
-                type: "KEYSTROKE_UPDATE",
-                text: s.join(""),
-                element: {
-                  tagName: r.tagName.toLowerCase(),
-                  selector: r.id ? `#${r.id}` : e ? `${r.tagName.toLowerCase()}.${e.trim().split(/\s+/).join(".")}` : r.tagName.toLowerCase(),
-                  name: r.getAttribute("name") || r.getAttribute("placeholder") || r.getAttribute("aria-label") || ""
-                }
-              });
-              return;
-            }
-            if (n === "Tab") {
-              s.push("\t");
-              const e = i(r);
-              chrome.runtime.sendMessage({
-                type: "KEYSTROKE_UPDATE",
-                text: s.join(""),
-                element: {
-                  tagName: r.tagName.toLowerCase(),
-                  selector: r.id ? `#${r.id}` : e ? `${r.tagName.toLowerCase()}.${e.trim().split(/\s+/).join(".")}` : r.tagName.toLowerCase(),
-                  name: r.getAttribute("name") || r.getAttribute("placeholder") || r.getAttribute("aria-label") || ""
-                }
-              });
-              return;
-            }
-            if (!["Control", "Shift", "Alt", "Meta"].includes(n) && !e.ctrlKey && !e.altKey && !e.metaKey && !n.startsWith("Arrow") && (!n.startsWith("F") || !(n.length <= 3)) && !["Home", "End", "PageUp", "PageDown", "Delete", "Insert", "Escape"].includes(n) && n.length === 1) {
-              s.push(n);
-              const e = i(r);
-              chrome.runtime.sendMessage({
-                type: "KEYSTROKE_UPDATE",
-                text: s.join(""),
-                element: {
-                  tagName: r.tagName.toLowerCase(),
-                  selector: r.id ? `#${r.id}` : e ? `${r.tagName.toLowerCase()}.${e.trim().split(/\s+/).join(".")}` : r.tagName.toLowerCase(),
-                  name: r.getAttribute("name") || r.getAttribute("placeholder") || r.getAttribute("aria-label") || ""
-                }
-              });
-            }
-          };
-          if (o) {
-            document.addEventListener("keydown", l, true);
-            e.__keystrokeListenersActive = true;
-          }
-          const c = async o => {
-            o.preventDefault();
-            o.stopPropagation();
-            if (!n) {
-              n = true;
-              try {
-                const e = document.elementFromPoint(o.clientX, o.clientY);
-                if (!e) {
-                  n = false;
-                  return;
-                }
-                const t = e.getBoundingClientRect();
-                const a = e.tagName.toLowerCase();
-                const l = [];
-                if (e.id) {
-                  l.push(`#${e.id}`);
-                }
-                const c = i(e);
-                if (c) {
-                  const e = c.trim().split(/\s+/).filter(e => e);
-                  if (e.length > 0) {
-                    l.push(`${a}.${e.join(".")}`);
-                  }
-                }
-                const u = Array.from(e.attributes).filter(e => e.name.startsWith("data-")).slice(0, 2);
-                if (u.length > 0) {
-                  const e = u.map(e => `[${e.name}="${e.value}"]`).join("");
-                  l.push(`${a}${e}`);
-                }
-                const d = e.getAttribute("aria-label");
-                if (d) {
-                  l.push(`${a}[aria-label="${d}"]`);
-                }
-                if (["button", "a"].includes(a) && e.textContent) {
-                  const t = e.textContent.trim().substring(0, 50);
-                  l.push(`${a}:contains("${t}")`);
-                }
-                if (a === "input") {
-                  const t = e.getAttribute("type") || "text";
-                  const n = e.getAttribute("name");
-                  if (n) {
-                    l.push(`input[name="${n}"]`);
-                  } else {
-                    l.push(`input[type="${t}"]`);
-                  }
-                }
-                const h = l[0] || a;
-                const p = {};
-                ["id", "class", "name", "type", "href", "aria-label", "aria-description", "role", "title", "data-tooltip", "data-tip", "data-original-title", "data-testid", "placeholder", "alt", "value"].forEach(t => {
-                  const n = e.getAttribute(t);
-                  if (n) {
-                    p[t] = n;
-                  }
-                });
-                const m = {
-                  selector: h,
-                  tagName: a,
-                  text: e.textContent?.trim().substring(0, 100) || "",
-                  attributes: p,
-                  boundingRect: {
-                    x: t.x,
-                    y: t.y,
-                    width: t.width,
-                    height: t.height,
-                    top: t.top,
-                    right: t.right,
-                    bottom: t.bottom,
-                    left: t.left
-                  }
-                };
-                let f;
-                let g = null;
-                if (s.length > 0) {
-                  f = s.join("");
-                  g = r;
-                  s = [];
-                  r = null;
-                }
-                try {
-                  chrome.runtime.sendMessage({
-                    type: "ELEMENT_SELECTION",
-                    elementInfo: m,
-                    url: window.location.href,
-                    viewportWidth: window.innerWidth,
-                    viewportHeight: window.innerHeight,
-                    needsScreenshot: true,
-                    clickCoordinates: {
-                      x: o.clientX,
-                      y: o.clientY
-                    },
-                    typedText: f,
-                    typedInElement: g ? {
-                      tagName: g.tagName.toLowerCase(),
-                      selector: g.id ? `#${g.id}` : i(g) ? `${g.tagName.toLowerCase()}.${i(g).trim().split(/\s+/).join(".")}` : g.tagName.toLowerCase(),
-                      name: g.getAttribute("name") || g.getAttribute("placeholder") || g.getAttribute("aria-label") || ""
-                    } : undefined
-                  });
-                } catch {}
-                setTimeout(() => {
-                  try {
-                    if (typeof e.click == "function") {
-                      e.click();
-                    } else {
-                      const t = new MouseEvent("click", {
-                        view: window,
-                        bubbles: true,
-                        cancelable: true
-                      });
-                      e.dispatchEvent(t);
-                    }
-                  } catch {} finally {
-                    n = false;
-                  }
-                }, 300);
-              } catch {
-                n = false;
-              } finally {
-                document.removeEventListener("click", c, true);
-                document.removeEventListener("keydown", u, true);
-                chrome.runtime.onMessage.removeListener(t);
-                e.__clickListenerActive = false;
-              }
-            }
-          };
-          const u = n => {
-            if (n.key === "Escape") {
-              n.preventDefault();
-              chrome.runtime.sendMessage({
-                type: "ELEMENT_SELECTION",
-                cancelled: true
-              });
-              document.removeEventListener("click", c, true);
-              document.removeEventListener("keydown", u, true);
-              document.removeEventListener("keydown", l, true);
-              document.removeEventListener("focus", a, true);
-              chrome.runtime.onMessage.removeListener(t);
-              e.__clickListenerActive = false;
-              e.__keystrokeListenersActive = false;
-            }
-          };
-          document.addEventListener("click", c, true);
-          document.addEventListener("keydown", u, true);
-        }
-      }, () => {
-        if (chrome.runtime.lastError) {
-          chrome.runtime.onMessage.removeListener(n);
-          t(null);
-        }
-      });
-    });
-  }
-}
-const YQ = JQ.getInstance();
-const XQ = e => !!e && !e.startsWith("chrome://") && !e.startsWith("chrome-extension://") && !e.startsWith("about:") && !e.startsWith("edge://") && !e.startsWith("brave://");
-const QQ = ({
-  tabId: e,
-  onComplete: t,
-  createMessage: n
-}) => {
-  const [s, r] = a.useState({
-    isRecording: false,
-    isPaused: false,
-    steps: [],
-    startTime: null
-  });
-  const [i, o] = a.useState(null);
-  const [l, c] = a.useState(new Set());
-  const u = a.useRef(new Set());
-  const d = a.useRef(new Set());
-  const [h, p] = a.useState(e);
-  const m = a.useRef(undefined);
-  const f = a.useRef(false);
-  const g = a.useRef(false);
-  const y = a.useRef("");
-  const v = a.useRef(null);
-  const x = a.useRef(new Set());
-  const b = a.useRef(0);
-  const [w, k] = a.useState("");
-  const C = a.useRef(new Set());
-  const _ = a.useRef(e);
-  const {
-    isRecording: M,
-    speechSegments: S,
-    error: j,
-    isSupported: E,
-    hasPermission: T,
-    startRecording: N,
-    stopRecording: A
-  } = (() => {
-    const [e, t] = a.useState(false);
-    const [n, s] = a.useState([]);
-    const [r, i] = a.useState("");
-    const [o, l] = a.useState(null);
-    const [c, u] = a.useState(false);
-    const d = a.useRef(null);
-    const h = a.useRef(false);
-    const p = a.useRef(0);
-    const m = a.useRef(0);
-    const f = typeof window != "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
-    a.useEffect(() => {
-      (async () => {
-        try {
-          const e = await navigator.permissions.query({
-            name: "microphone"
-          });
-          u(e.state === "granted");
-          e.addEventListener("change", () => {
-            u(e.state === "granted");
-          });
-        } catch (e) {
-          u(false);
-        }
-      })();
-    }, []);
-    a.useEffect(() => {
-      if (!f) {
-        return;
-      }
-      const e = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-      e.continuous = true;
-      e.interimResults = true;
-      e.lang = "en-US";
-      e.onresult = e => {
-        const t = Date.now();
-        let n = "";
-        for (let r = e.resultIndex; r < e.results.length; r++) {
-          const o = e.results[r];
-          const a = o[0].transcript;
-          if (o.isFinal) {
-            const e = a.trim();
-            if (e) {
-              const n = {
-                text: e,
-                timestamp: p.current > 0 ? p.current : t,
-                isFinal: true
-              };
-              s(e => [...e.filter(e => e.isFinal), n]);
-              i("");
-              p.current = 0;
-            }
-          } else {
-            n += a + " ";
-          }
-        }
-        if (n.trim()) {
-          const e = n.trim();
-          if (p.current === 0) {
-            p.current = t;
-          }
-          i(e);
-          s(t => [...t.filter(e => e.isFinal), {
-            text: e,
-            timestamp: p.current,
-            isFinal: false
-          }]);
-          e.split(" ").length;
-        }
-      };
-      e.onend = () => {
-        if (h.current) {
-          m.current = 0;
-          try {
-            e.start();
-          } catch (n) {
-            t(false);
-            h.current = false;
-            l("Speech recognition stopped unexpectedly");
-          }
-        } else {
-          t(false);
-        }
-      };
-      e.onerror = e => {
-        if (e.error === "not-allowed") {
-          u(false);
-          h.current = false;
-          t(false);
-          l("Microphone permission denied");
-        } else if (e.error !== "no-speech") {
-          e.error;
-        }
-      };
-      d.current = e;
-      return () => {
-        if (d.current) {
-          try {
-            h.current = false;
-            d.current.stop();
-          } catch {}
-        }
-      };
-    }, [f]);
-    const g = a.useCallback(async () => {
-      if (!f) {
-        l("Speech recognition not supported in this browser");
-        return false;
-      }
-      if (!c) {
-        l("Microphone permission not granted");
-        return false;
-      }
-      if (!d.current) {
-        l("Speech recognition not initialized");
-        return false;
-      }
-      try {
-        s([]);
-        i("");
-        p.current = 0;
-        m.current = 0;
-        h.current = true;
-        d.current.start();
-        t(true);
-        l(null);
-        return true;
-      } catch (e) {
-        h.current = false;
-        l("Failed to start speech recording");
-        return false;
-      }
-    }, [f, c]);
-    const y = a.useCallback(() => {
-      h.current = false;
-      if (d.current) {
-        try {
-          d.current.stop();
-        } catch (e) {}
-      }
-      t(false);
-    }, []);
-    const v = a.useCallback(() => {
-      s([]);
-    }, []);
-    return {
-      isRecording: e,
-      speechSegments: n,
-      currentInterimTranscript: r,
-      error: o,
-      isSupported: f,
-      hasPermission: c,
-      startRecording: g,
-      stopRecording: y,
-      clearSegments: v
-    };
-  })();
-  const L = a.useRef([]);
-  a.useEffect(() => {
-    L.current = S;
-    const e = S.filter(e => e.timestamp > b.current).map(e => e.text).join(" ").trim();
-    k(e);
-  }, [S]);
-  a.useEffect(() => {
-    if (!g.current || s.isPaused) {
-      return;
-    }
-    const t = (t, n) => {
-      if (t.type === "KEYSTROKE_UPDATE" && n.tab?.id === (h || e)) {
-        const e = t.text;
-        const s = t.element;
-        if (!e) {
-          r(e => ({
-            ...e,
-            steps: e.steps.filter(e => e.action !== "type" || !e.isPending)
-          }));
-          return;
-        }
-        let i = `Type "${e.substring(0, 30)}${e.length > 30 ? "..." : ""}"`;
-        if (e.includes("@")) {
-          i = `Enter email "${e}"`;
-        } else if (e.length < 20 && !e.includes(" ")) {
-          i = `Enter "${e}"`;
-        } else if (e.length > 50) {
-          i = `Type text: "${e.substring(0, 50)}..."`;
-        }
-        if (s.name) {
-          const e = s.name.replace(/_/g, " ").replace(/([A-Z])/g, " $1").trim().toLowerCase();
-          i += ` in ${e} field`;
-        }
-        r(r => {
-          const o = r.steps.findIndex(e => e.action === "type" && e.isPending);
-          if (o >= 0) {
-            const n = [...r.steps];
-            n[o] = {
-              ...n[o],
-              value: e,
-              description: i,
-              selector: s.selector,
-              isPending: !t.isFinal
-            };
-            return {
-              ...r,
-              steps: n
-            };
-          }
-          if (!t.isFinal) {
-            const t = {
-              action: "type",
-              selector: s.selector,
-              value: e,
-              description: i,
-              url: window.location.href,
-              tabId: n.tab?.id,
-              timestamp: Date.now(),
-              isPending: true
-            };
-            return {
-              ...r,
-              steps: [...r.steps, t]
-            };
-          }
-          return r;
-        });
-      }
-    };
-    chrome.runtime.onMessage.addListener(t);
-    return () => {
-      chrome.runtime.onMessage.removeListener(t);
-    };
-  }, [s.isPaused, h, e]);
-  const {
-    captureFullScreen: O
-  } = GQ({
-    tabId: h || e,
-    forceTabActivation: false,
-    onCapture: e => {
-      y.current = e.base64 || "";
-    }
-  });
-  const I = a.useRef(new Set());
-  const R = a.useCallback(async e => {
-    if (!e) {
-      return;
-    }
-    if (I.current.has(e.timestamp)) {
-      return;
-    }
-    I.current.add(e.timestamp);
-    const t = e.tabId;
-    if (t && g.current && !s.isPaused) {
-      try {
-        await O();
-        let o = y.current;
-        y.current = "";
-        r(n => {
-          const s = n.steps.findIndex(e => e.action === "type" && e.isPending);
-          if (s >= 0) {
-            const t = [...n.steps];
-            t[s] = {
-              ...t[s],
-              screenshot: o,
-              timestamp: e.timestamp - 1,
-              isPending: false
-            };
-            return {
-              ...n,
-              steps: t
-            };
-          }
-          if (e.typedText && e.typedInElement) {
-            let s = `Type "${e.typedText.substring(0, 30)}${e.typedText.length > 30 ? "..." : ""}"`;
-            if (e.typedText.includes("@")) {
-              s = `Enter email "${e.typedText}"`;
-            } else if (e.typedText.length < 20 && !e.typedText.includes(" ")) {
-              s = `Enter "${e.typedText}"`;
-            } else if (e.typedText.length > 50) {
-              s = `Type text: "${e.typedText.substring(0, 50)}..."`;
-            }
-            if (e.typedInElement.name) {
-              s += ` in ${e.typedInElement.name.replace(/_/g, " ").replace(/([A-Z])/g, " $1").trim().toLowerCase()} field`;
-            }
-            const r = {
-              action: "type",
-              selector: e.typedInElement.selector,
-              value: e.typedText,
-              screenshot: o,
-              description: s,
-              url: e.url,
-              tabId: t,
-              timestamp: e.timestamp - 1
-            };
-            return {
-              ...n,
-              steps: [...n.steps, r]
-            };
-          }
-          return n;
-        });
-        const a = e.clickCoordinates ? e.clickCoordinates : e.element.boundingRect ? {
-          x: e.element.boundingRect.x + e.element.boundingRect.width / 2,
-          y: e.element.boundingRect.y + e.element.boundingRect.height / 2
-        } : undefined;
-        if (o && a && e.viewportWidth && e.viewportHeight) {
-          try {
-            o = await async function (e, t, n) {
-              return new Promise((s, r) => {
-                const o = new Image();
-                o.onload = () => {
-                  try {
-                    const e = o.width / n.width;
-                    const i = o.height / n.height;
-                    const a = t.x * e;
-                    const l = t.y * i;
-                    const c = document.createElement("canvas");
-                    c.width = o.width;
-                    c.height = o.height;
-                    const u = c.getContext("2d");
-                    if (!u) {
-                      r(new Error("Failed to get canvas context"));
-                      return;
-                    }
-                    u.drawImage(o, 0, 0);
-                    const d = Math.max(40, Math.min(120, Math.min(o.width, o.height) * 0.05));
-                    u.beginPath();
-                    u.arc(a, l, d, 0, Math.PI * 2);
-                    u.fillStyle = "rgba(44, 132, 219, 0.3)";
-                    u.fill();
-                    u.strokeStyle = "rgba(44, 132, 219, 1)";
-                    u.lineWidth = 2;
-                    u.stroke();
-                    const h = c.toDataURL("image/jpeg", 0.9).split(",")[1];
-                    s(h);
-                  } catch (i) {
-                    r(i);
-                  }
-                };
-                o.onerror = () => {
-                  r(new Error("Failed to load screenshot image"));
-                };
-                o.src = `data:image/jpeg;base64,${e}`;
-              });
-            }(o, {
-              x: a.x,
-              y: a.y
-            }, {
-              width: e.viewportWidth,
-              height: e.viewportHeight
-            });
-          } catch {}
-        }
-        const l = b.current;
-        const c = L.current.filter(e => e.timestamp >= l);
-        const u = c.length > 0 ? c.map(e => e.text).join(" ").trim() : undefined;
-        b.current = e.timestamp;
-        k("");
-        const d = (e => {
-          const t = e.tagName.toLowerCase();
-          const n = e.text?.trim();
-          const s = e.attributes || {};
-          if (s["aria-label"]) {
-            return `Click on "${s["aria-label"]}"`;
-          }
-          if (s.title && (!n || n.length <= 3)) {
-            return `Click on "${s.title}"`;
-          }
-          if ((t === "button" || t === "a") && n && n.length > 1) {
-            return `Click on "${n.length > 40 ? n.substring(0, 40) + "..." : n}" button`;
-          }
-          if ((t === "button" || t === "a") && s.title) {
-            return `Click on "${s.title}" button`;
-          }
-          if (t === "input") {
-            const e = s.type || "text";
-            const t = s.placeholder;
-            const r = s.name;
-            if (e === "submit" || e === "button") {
-              const e = s.value || n;
-              if (e) {
-                return `Click on "${e}" button`;
-              } else {
-                return "Click on submit button";
-              }
-            }
-            if (t) {
-              return `Click on "${t}" field`;
-            } else if (r) {
-              return `Click on ${r.replace(/_/g, " ").replace(/([A-Z])/g, " $1").trim().toLowerCase()} field`;
-            } else {
-              return `Click on ${e} input`;
-            }
-          }
-          if (t === "select") {
-            const e = s.name;
-            if (e) {
-              return `Click on ${e.replace(/_/g, " ").replace(/([A-Z])/g, " $1").trim().toLowerCase()} dropdown`;
-            } else {
-              return "Click on dropdown menu";
-            }
-          }
-          if (t === "img") {
-            const e = s.alt;
-            if (e) {
-              return `Click on "${e}" image`;
-            } else {
-              return "Click on image";
-            }
-          }
-          if (s.role) {
-            const e = s.role;
-            if (n) {
-              return `Click on "${n.length > 40 ? n.substring(0, 40) + "..." : n}"`;
-            } else {
-              return `Click on ${e}`;
-            }
-          }
-          if (t === "div" || t === "span") {
-            const e = s.title || s["data-tooltip"] || s["data-tip"] || s["data-original-title"];
-            if (e && (!n || n.length <= 3)) {
-              return `Click on "${e}"`;
-            }
-            if (n) {
-              const e = n.length > 50 ? n.substring(0, 50) + "..." : n;
-              if (s.class?.includes("menu") || s.class?.includes("nav")) {
-                return `Click on "${e}" menu item`;
-              } else {
-                if (!s.class?.includes("card")) {
-                  s.class?.includes("item");
-                }
-                return `Click on "${e}"`;
-              }
-            }
-            if (e) {
-              return `Click on "${e}"`;
-            }
-          }
-          if (s.id) {
-            return `Click on ${s.id.replace(/-/g, " ").replace(/_/g, " ").replace(/([A-Z])/g, " $1").trim()}`;
-          }
-          const r = s.title || s["data-tooltip"] || s["data-tip"] || s["data-original-title"] || s["aria-description"];
-          if (r) {
-            return `Click on "${r}"`;
-          }
-          if (n) {
-            return `Click on "${n.length > 40 ? n.substring(0, 40) + "..." : n}"`;
-          }
-          return `Click on ${t} element`;
-        })(e.element);
-        const h = {
-          action: "click",
-          selector: e.element.selector,
-          screenshot: o,
-          description: d,
-          url: e.url,
-          tabId: t,
-          elementText: e.element.text,
-          elementAttributes: e.element.attributes,
-          timestamp: e.timestamp,
-          viewportDimensions: e.viewportWidth && e.viewportHeight ? {
-            width: e.viewportWidth,
-            height: e.viewportHeight
-          } : undefined,
-          clickPosition: a,
-          isEnhancing: !!n,
-          speechTranscript: u
-        };
-        r(e => ({
-          ...e,
-          steps: [...e.steps, h]
-        }));
-        if (n) {
-          chrome.tabs.get(t).then(async t => {
-            const s = t.title || "";
-            hQ({
-              tagName: e.element.tagName,
-              text: e.element.text,
-              attributes: e.element.attributes,
-              url: e.url,
-              pageTitle: s,
-              action: "click",
-              selector: e.element.selector,
-              screenshot: o,
-              speechTranscript: u
-            }, n).then(e => {
-              r(e ? t => ({
-                ...t,
-                steps: t.steps.map(t => t.timestamp === h.timestamp ? {
-                  ...t,
-                  description: e,
-                  isEnhancing: false
-                } : t)
-              }) : e => ({
-                ...e,
-                steps: e.steps.map(e => e.timestamp === h.timestamp ? {
-                  ...e,
-                  isEnhancing: false
-                } : e)
-              }));
-            }).catch(() => {
-              r(e => ({
-                ...e,
-                steps: e.steps.map(e => e.timestamp === h.timestamp ? {
-                  ...e,
-                  isEnhancing: false
-                } : e)
-              }));
-            });
-          }).catch(() => {
-            r(e => ({
-              ...e,
-              steps: e.steps.map(e => e.timestamp === h.timestamp ? {
-                ...e,
-                isEnhancing: false
-              } : e)
-            }));
-          });
-        }
-        setTimeout(() => {
-          I.current.delete(e.timestamp);
-        }, 60000);
-        if (g.current && !s.isPaused && t && !x.current.has(t)) {
-          setTimeout(async () => {
-            if (g.current && !s.isPaused && !x.current.has(t)) {
-              try {
-                x.current.add(t);
-                const e = await YQ.injectElementSelector(t);
-                x.current.delete(t);
-                if (e) {
-                  await R(e);
-                }
-              } catch {
-                x.current.delete(t);
-              }
-            }
-          }, 350);
-        }
-      } catch {
-        o("Failed to capture action");
-      }
-    } else {
-      I.current.delete(e.timestamp);
-    }
-  }, [s.isPaused, O, n]);
-  const D = a.useCallback(async t => {
-    g.current = true;
-    const n = Date.now();
-    r({
-      isRecording: true,
-      isPaused: false,
-      steps: [],
-      startTime: n
-    });
-    o(null);
-    b.current = n;
-    if (t === undefined ? E && T : t && E && T) {
-      await N();
-    }
-    const i = e;
-    if (i) {
-      p(i);
-      c(new Set([i]));
-      u.current = new Set([i]);
-      d.current = new Set([i]);
-      chrome.tabs.get(i).then(e => {
-        m.current = e.groupId;
-        const t = {
-          action: "navigate",
-          description: `Navigate to ${e.url || "page"}`,
-          url: e.url || "",
-          tabId: i,
-          timestamp: n - 100
-        };
-        r(e => ({
-          ...e,
-          steps: [t, ...e.steps]
-        }));
-      }).catch(() => {
-        m.current = -1;
-      });
-    }
-    const a = e => {
-      if (!g.current || s.isPaused) {
-        return;
-      }
-      const t = e.tabId;
-      chrome.tabs.get(t).then(e => {
-        const n = e.groupId;
-        const s = m.current;
-        if (s === undefined || s === -1 || n !== s) {
-          r(e => ({
-            ...e,
-            isPaused: true
-          }));
-          l.forEach(e => {
-            chrome.tabs.sendMessage(e, {
-              type: "CANCEL_ELEMENT_SELECTOR"
-            }).catch(() => {});
-          });
-          return;
-        }
-        const i = !d.current.has(t);
-        const o = !u.current.has(t);
-        if (i) {
-          d.current.add(t);
-        }
-        if (i) {
-          const n = Date.now() - 150;
-          const s = {
-            action: "create_tab",
-            description: "Create new tab",
-            url: e.url || "",
-            tabId: t,
-            timestamp: n
-          };
-          r(e => ({
-            ...e,
-            steps: [...e.steps, s]
-          }));
-        }
-        if (o && XQ(e.url)) {
-          u.current.add(t);
-          const n = Date.now() - 100;
-          const s = {
-            action: "navigate",
-            description: `Navigate to ${e.url || "page"}`,
-            url: e.url || "",
-            tabId: t,
-            timestamp: n
-          };
-          r(e => ({
-            ...e,
-            steps: [...e.steps, s]
-          }));
-        } else if (o) {
-          XQ(e.url);
-        }
-        p(t);
-        c(e => new Set(e).add(t));
-        if (XQ(e.url)) {
-          if (!x.current.has(t)) {
-            x.current.add(t);
-            YQ.injectElementSelector(t).then(e => {
-              x.current.delete(t);
-              if (e) {
-                R(e);
-              }
-            }).catch(() => {
-              x.current.delete(t);
-            });
-          }
-        }
-      }).catch(() => {
-        r(e => ({
-          ...e,
-          isPaused: true
-        }));
-        l.forEach(e => {
-          chrome.tabs.sendMessage(e, {
-            type: "CANCEL_ELEMENT_SELECTOR"
-          }).catch(() => {});
-        });
-      });
-    };
-    chrome.tabs.onActivated.addListener(a);
-    v.current = a;
-    if (i) {
-      try {
-        x.current.add(i);
-        YQ.injectElementSelector(i).then(e => {
-          x.current.delete(i);
-          if (e) {
-            R(e);
-          }
-        }).catch(() => {
-          x.current.delete(i);
-        });
-      } catch {
-        o("Failed to activate element selector");
-      }
-    }
-  }, [e, R, s.isPaused, l, E, T, N]);
-  const P = a.useCallback(() => {
-    r(e => ({
-      ...e,
-      steps: e.steps.map(e => e.action === "type" && e.isPending ? {
-        ...e,
-        isPending: false
-      } : e)
-    }));
-    const {
-      steps: e
-    } = s;
-    g.current = false;
-    if (M) {
-      A();
-    }
-    if (v.current) {
-      chrome.tabs.onActivated.removeListener(v.current);
-      v.current = null;
-    }
-    if (l.size > 0) {
-      l.forEach(e => {
-        chrome.tabs.sendMessage(e, {
-          type: "CANCEL_ELEMENT_SELECTOR"
-        }).catch(() => {});
-      });
-      c(new Set());
-    }
-    p(undefined);
-    m.current = undefined;
-    x.current.clear();
-    u.current.clear();
-    d.current.clear();
-    r({
-      isRecording: false,
-      isPaused: false,
-      steps: [],
-      startTime: null
-    });
-    if (e.length > 0 && t) {
-      t(e);
-    }
-  }, [s, t, l, M, A]);
-  const F = a.useCallback(() => {
-    const t = s.isPaused;
-    r(e => ({
-      ...e,
-      isPaused: !e.isPaused
-    }));
-    if (t) {
-      const t = h || e;
-      if (t && !x.current.has(t)) {
-        x.current.add(t);
-        YQ.injectElementSelector(t).then(e => {
-          x.current.delete(t);
-          if (e) {
-            R(e);
-          }
-        }).catch(() => {
-          x.current.delete(t);
-        });
-      }
-    } else {
-      x.current.clear();
-      if (l.size > 0) {
-        l.forEach(e => {
-          chrome.tabs.sendMessage(e, {
-            type: "CANCEL_ELEMENT_SELECTOR"
-          }).catch(() => {});
-        });
-      }
-    }
-  }, [s.isPaused, l, h, e, R]);
-  const z = a.useCallback(async () => {
-    if (s.isRecording) {
-      if (M) {
-        A();
-      } else {
-        await N();
-      }
-    }
-  }, [s.isRecording, M, N, A]);
-  const V = a.useCallback(async () => {
-    if (e && s.isRecording && !s.isPaused) {
-      try {
-        const t = await YQ.injectElementSelector(e);
-        if (t) {
-          await R(t);
-        }
-      } catch {
-        o("Failed to capture action");
-      }
-    }
-  }, [e, s, R]);
-  const $ = a.useCallback(async e => {
-    if (!s.isRecording || s.isPaused) {
-      return;
-    }
-    let t = `Navigate to ${e}`;
-    try {
-      const n = new URL(e);
-      const s = n.hostname.replace("www.", "");
-      const r = n.pathname === "/" ? "" : n.pathname;
-      t = r ? `Navigate to ${s}${r}` : `Navigate to ${s}`;
-    } catch {}
-    const n = {
-      action: "navigate",
-      description: t,
-      url: e,
-      timestamp: Date.now()
-    };
-    r(e => ({
-      ...e,
-      steps: [...e.steps, n]
-    }));
-  }, [s]);
-  const H = a.useCallback(async (t, n) => {
-    if (!e || !s.isRecording || s.isPaused) {
-      return;
-    }
-    await O();
-    await new Promise(e => setTimeout(e, 100));
-    const i = y.current;
-    y.current = "";
-    let o = `Type "${t.substring(0, 30)}${t.length > 30 ? "..." : ""}"`;
-    if (t.includes("@")) {
-      o = `Enter email "${t}"`;
-    } else if (t.length < 20 && !t.includes(" ")) {
-      o = `Enter "${t}"`;
-    } else if (t.length > 50) {
-      o = `Type text: "${t.substring(0, 50)}..."`;
-    }
-    const a = {
-      action: "type",
-      selector: n,
-      value: t,
-      screenshot: i,
-      description: o,
-      url: window.location.href,
-      timestamp: Date.now()
-    };
-    r(e => ({
-      ...e,
-      steps: [...e.steps, a]
-    }));
-  }, [e, s, O]);
-  const B = a.useCallback(e => {
-    r(t => ({
-      ...t,
-      steps: t.steps.filter((t, n) => n !== e)
-    }));
-  }, []);
-  const U = a.useCallback((e, t) => {
-    r(n => {
-      const s = [...n.steps];
-      const [r] = s.splice(e, 1);
-      s.splice(t, 0, r);
-      return {
-        ...n,
-        steps: s
-      };
-    });
-  }, []);
-  const Z = a.useCallback(() => {
-    r(e => ({
-      ...e,
-      steps: []
-    }));
-  }, []);
-  a.useEffect(() => {
-    C.current = l;
-    _.current = h;
-  }, [l, h]);
-  Es(h || e, t => {
-    const n = h || e;
-    if (t.status === "loading" && n && x.current.has(n)) {
-      x.current.delete(n);
-    }
-    if (t.status === "complete" && g.current && !s.isPaused && n) {
-      chrome.tabs.get(n).then(e => {
-        if (!XQ(e.url)) {
-          return;
-        }
-        if (!u.current.has(n)) {
-          u.current.add(n);
-          const t = Date.now() - 100;
-          const s = {
-            action: "navigate",
-            description: `Navigate to ${e.url || "page"}`,
-            url: e.url || "",
-            tabId: n,
-            timestamp: t
-          };
-          r(e => ({
-            ...e,
-            steps: [...e.steps, s]
-          }));
-        }
-        if (!x.current.has(n)) {
-          x.current.add(n);
-          YQ.injectElementSelector(n).then(e => {
-            x.current.delete(n);
-            if (e) {
-              R(e);
-            }
-          }).catch(() => {
-            x.current.delete(n);
-          });
-        }
-      }).catch(() => {
-        x.current.delete(n);
-      });
-    }
-  }, ["status"], [h, e, s.isPaused, R]);
-  Es(h || e, t => {
-    const n = h || e;
-    if (t.active === true && g.current && !s.isPaused && n) {
-      chrome.tabs.sendMessage(n, {
-        type: "CANCEL_ELEMENT_SELECTOR"
-      }).catch(() => {});
-      x.current.delete(n);
-      setTimeout(() => {
-        if (g.current && !s.isPaused) {
-          chrome.tabs.get(n).then(e => {
-            if (XQ(e.url)) {
-              x.current.add(n);
-              YQ.injectElementSelector(n).then(e => {
-                x.current.delete(n);
-                if (e) {
-                  R(e);
-                }
-              }).catch(() => {
-                x.current.delete(n);
-              });
-            }
-          }).catch(() => {
-            x.current.delete(n);
-          });
-        }
-      }, 150);
-    }
-  }, ["active"], [h, e, s.isPaused, R]);
-  a.useEffect(() => {
-    const e = () => {
-      if (g.current) {
-        const e = C.current;
-        if (e.size > 0) {
-          e.forEach(e => {
-            chrome.tabs.sendMessage(e, {
-              type: "CANCEL_ELEMENT_SELECTOR"
-            }).catch(() => {});
-          });
-        }
-        if (v.current) {
-          chrome.tabs.onActivated.removeListener(v.current);
-          v.current = null;
-        }
-      }
-    };
-    window.addEventListener("pagehide", e);
-    window.addEventListener("beforeunload", e);
-    return () => {
-      e();
-      window.removeEventListener("pagehide", e);
-      window.removeEventListener("beforeunload", e);
-    };
-  }, []);
-  return {
-    recordingState: s,
-    error: i,
-    isCapturing: f.current,
-    isSpeechRecording: M,
-    currentInterimTranscript: w,
-    speechError: j,
-    isSpeechSupported: E,
-    hasSpeechPermission: T,
-    startRecording: D,
-    stopRecording: P,
-    togglePause: F,
-    toggleSpeechRecording: z,
-    captureClick: V,
-    captureNavigation: $,
-    captureType: H,
-    removeStep: B,
-    reorderSteps: U,
-    clearSteps: Z
-  };
-};
 const e1 = () => {
   const __cpSidepanelBootstrapQueryKeySkipPermissions = "skipPermissions";
   const __cpSidepanelPermissionModeSkipAll = "skip_all_permission_checks";
@@ -95044,7 +92772,6 @@ function o1() {
   const c = a.useMemo(() => new URLSearchParams(window.location.search).get(__cpSidepanelPageQueryKeyMode) === __cpSidepanelPageQueryModeWindow, []);
   const u = ks(ws(e => ({
     setShowCommandMenu: e.setShowCommandMenu,
-    setShowWorkflowModeSelectionModal: e.setShowWorkflowModeSelectionModal,
     setShowSkipPermissionsOverlay: e.setShowSkipPermissionsOverlay,
     setShowShareWarningModal: e.setShowShareWarningModal,
     setShowAntBuildUpsell: e.setShowAntBuildUpsell,
@@ -95056,7 +92783,6 @@ function o1() {
     setShowTopGradient: e.setShowTopGradient,
     setHasBlockingWarning: e.setHasBlockingWarning,
     setCommandSearchTerm: e.setCommandSearchTerm,
-    setIsGeneratingSummary: e.setIsGeneratingSummary,
     setPendingContinue: e.setPendingContinue,
     setLastGroupShowExpandedTimeline: e.setLastGroupShowExpandedTimeline,
     setLastGroupAnimationCompletedAt: e.setLastGroupAnimationCompletedAt,
@@ -96055,6 +93781,30 @@ function o1() {
       Ee.current = e;
     });
   };
+  const [__cpReferences, __cpSetReferences] = a.useState([]);
+  const [__cpSkillProposal, __cpSetSkillProposal] = a.useState(null);
+  const __cpProposalRef = a.useRef(null);
+  const __cpClearSkillProposal = a.useCallback(() => {
+    __cpProposalRef.current = null;
+    __cpSetSkillProposal(null);
+  }, []);
+  const __cpSkillScope = a.useRef(null);
+  a.useEffect(() => {
+    __cpSkillScope.current = Symbol();
+    __cpSetReferences([]);
+    __cpClearSkillProposal();
+    return () => { __cpSkillScope.current = null; };
+  }, [ce, o.sessionId, __cpClearSkillProposal]);
+  const __cpProposeSkill = a.useMemo(() => {
+    const propose = draft => {
+      if (propose.scope !== __cpSkillScope.current || !propose.scope || __cpProposalRef.current) return false;
+      __cpProposalRef.current = draft;
+      __cpSetSkillProposal(draft);
+      return true;
+    };
+    return propose;
+  }, [ce, o.sessionId]);
+  a.useEffect(() => { __cpProposeSkill.scope = __cpSkillScope.current; }, [__cpProposeSkill]);
   const {
     messages: dt,
     messageHistory: ht,
@@ -96077,6 +93827,7 @@ function o1() {
     currentStatus: Et,
     conversationUuid: Tt
   } = FQ({
+    onProposeSkill: __cpProposeSkill,
     isPurlMode: !hasCustomProviderAuth_ && te && !!ne,
     apiKey: Z,
     authToken: W,
@@ -96218,22 +93969,6 @@ function o1() {
     }
   }, [dt, xt]);
   const __cpSidepanelBuildCurrentTurnMessageGroups = At;
-  const {
-    recordingState: Lt,
-    error: Ot,
-    startRecording: It,
-    stopRecording: Rt,
-    togglePause: Dt,
-    removeStep: Pt,
-    isSpeechRecording: Ft,
-    currentInterimTranscript: zt,
-    isSpeechSupported: Vt,
-    hasSpeechPermission: $t,
-    toggleSpeechRecording: Ht
-  } = QQ({
-    tabId: ce,
-    createMessage: St
-  });
   const {
     isConvertingToTask: Bt,
     conversionError: Ut,
@@ -96966,7 +94701,7 @@ function o1() {
     const e = Ze.some(e => !e.error);
     const t = await __cpReadCurrentProviderConfig();
     const n = __cpIsCustomProviderPrivacyMode(t);
-    if ((o.inputText.trim() || e) && !xt && !kt && (W || Z || n)) {
+    if ((o.inputText.trim() || e || __cpReferences.length) && !xt && !kt && (W || Z || n)) {
       const s = o.inputText;
       let e = o.inputText.trim();
       if (e.startsWith("/")) {
@@ -97013,12 +94748,13 @@ function o1() {
       o.setInputText("");
       Qe();
       const n = Ze.some(e => e.isAnnotated);
-      const r = await pt(e, t, n);
+      const r = await pt(e, t, n, undefined, __cpReferences);
+      if (r !== false) __cpSetReferences(current => current === __cpReferences ? [] : current);
       if (r === false) {
         o.setInputText(s);
       }
     }
-  }, [Ze, xt, kt, W, Z, He, ne, Qe, pt, o]);
+  }, [Ze, xt, kt, W, Z, He, ne, Qe, pt, o, __cpReferences]);
   // 语义锚点：权限弹窗“允许”处理器。
   const nn = a.useCallback(async (e, t) => {
     if (!i.permissionPrompt || !Ee.current) {
@@ -98495,29 +96231,9 @@ function o1() {
         })
       }), l.jsx($X, {
         isActive: i.permissionMode === "skip_all_permission_checks"
-      }), Ot && Lt.isRecording && l.jsx("div", {
-        className: "fixed top-12 left-4 right-4 z-50 bg-red-100 text-red-700 p-2 rounded text-sm",
-        children: Ot
-      }), Lt.isRecording && Vt && !$t && l.jsxs("div", {
-        className: "fixed top-12 left-4 right-4 z-50 bg-yellow-100 text-yellow-800 p-2 rounded text-sm flex items-center gap-2",
-        children: [l.jsx(ls, {
-          size: 12
-        }), l.jsx("span", {
-          children: l.jsx(e, {
-            defaultMessage: "<link>Enable microphone</link> for voice narration. Recording workflow without speech.",
-            id: "ECOs1wUY9P",
-            values: {
-              link: e => l.jsx("button", {
-                onClick: () => chrome.runtime.openOptionsPage(),
-                className: "inline-link hover:no-underline cursor-pointer",
-                children: e
-              })
-            }
-          })
-        })]
       }), l.jsxs("div", {
         className: "flex flex-col h-screen bg-bg-100 relative overflow-hidden",
-        children: [!Lt.isRecording && !r.showWorkflowModeSelectionModal && l.jsx(jX, {
+        children: [l.jsx(jX, {
           showModelSelector: true,
           selectedModel: D,
           onModelChange: P,
@@ -98545,38 +96261,7 @@ function o1() {
             }
             ie(true);
           } : undefined
-        }), r.showWorkflowModeSelectionModal ? l.jsx(UX, {
-          isOpen: true,
-          onVoiceOver: async () => {
-            r.setShowWorkflowModeSelectionModal(false);
-            await It(true);
-          },
-          onClose: () => r.setShowWorkflowModeSelectionModal(false),
-          currentUrl: he,
-          pageTitle: me,
-          hasMicrophonePermission: $t
-        }) : Lt.isRecording ? l.jsx(BX, {
-          recordingState: Lt,
-          isSpeechRecording: Ft,
-          isSpeechSupported: Vt,
-          hasSpeechPermission: $t,
-          currentInterimTranscript: zt,
-          onStop: Rt,
-          onTogglePause: Dt,
-          onToggleSpeech: Ht,
-          onRemoveStep: Pt,
-          onSave: (e, t) => {
-            o.setPromptToSave({
-              prompt: t
-            });
-            Rt();
-          },
-          createMessage: St,
-          isGeneratingSummary: r.isGeneratingSummary,
-          setIsGeneratingSummary: r.setIsGeneratingSummary,
-          currentUrl: he,
-          pageTitle: me
-        }) : l.jsxs("div", {
+        }), l.jsxs("div", {
           className: "flex-1 flex flex-col overflow-hidden relative",
           children: [l.jsx(__cpRecentChatsPanel, {
             sessions: __cpRecentSessions,
@@ -98644,12 +96329,6 @@ function o1() {
               messages: dt,
               isAgentRunning: xt,
               isCompacting: kt,
-              recordingState: Lt,
-              isSpeechRecording: Ft,
-              isSpeechSupported: Vt,
-              hasSpeechPermission: $t,
-              isGeneratingSummary: r.isGeneratingSummary,
-              setIsGeneratingSummary: r.setIsGeneratingSummary,
               handleDrop: Je,
               handlePaste: Ye,
               handleFiles: Ke,
@@ -98658,10 +96337,6 @@ function o1() {
               cancel: ft,
               captureSelection: st,
               sendMessage: pt,
-              stopRecording: Rt,
-              togglePause: Dt,
-              toggleSpeechRecording: Ht,
-              setShowWorkflowModeSelectionModal: r.setShowWorkflowModeSelectionModal,
               setPromptToSave: o.setPromptToSave,
               setPromptToEdit: o.setPromptToEdit,
               activeBanner: Kt,
@@ -98686,7 +96361,6 @@ function o1() {
               handleDismissAnnouncement: dn,
               handleRetryWithFallback: fn,
               handleSendFeedbackForRefusal: gn,
-              recordWorkflowEnabled: true,
               isCapturing: nt,
               currentUrl: he,
               autoScrollRef: Pe,
@@ -98696,7 +96370,17 @@ function o1() {
               chatInputContainerRef: De,
               analytics: He,
               quickMode: !hasCustomProviderAuth_ && ne,
-              createAnthropicMessage: St,
+              skills: {
+                tabId: ce,
+                sessionId: o.sessionId,
+                history: ht,
+                references: __cpReferences,
+                attach: entry => __cpSetReferences(current => current.some(ref => ref.id === entry.id) || current.length >= 4 ? current : [...current, entry]),
+                remove: id => __cpSetReferences(current => current.filter(ref => ref.id !== id)),
+                proposal: __cpSkillProposal,
+                clearProposal: __cpClearSkillProposal,
+                generate: params => St(params, undefined, "generate_skill")
+              },
               isSurfaceBlocked: __cpRecentSessionsOpen
             })
           }), i.permissionPrompt && l.jsx("div", {
