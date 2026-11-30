@@ -36930,7 +36930,21 @@ const sk = a.memo(function ({
           })
         }), e.skillReferences?.length > 0 && l.jsx("div", {
           className: "claw-skill-references",
-          children: e.skillReferences.map(ref => l.jsx("span", { className: "claw-skill-reference", children: ref.name }, ref.id))
+          children: e.skillReferences.map(ref => l.jsxs("span", {
+            className: "claw-skill-reference",
+            title: ref.name,
+            children: [l.jsx("span", {
+              className: "claw-skill-reference-icon",
+              "aria-hidden": "true",
+              children: l.jsx("svg", {
+                viewBox: "0 0 24 24", width: 12, height: 12, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round",
+                children: l.jsx("path", { d: "M6 4h12v16l-6-4-6 4z" })
+              })
+            }), l.jsx("span", {
+              className: "claw-skill-reference-label",
+              children: ref.name
+            })]
+          }, ref.id))
         }), I && l.jsx("div", {
           className: "h-7 flex justify-end items-center",
           children: l.jsxs("div", {
@@ -81451,9 +81465,25 @@ function YY({
               className: "claw-skill-references",
               children: __cpSkills.references.map(ref => l.jsxs("span", {
                 className: "claw-skill-reference",
-                children: [l.jsx("span", { children: ref.name }), l.jsx("button", {
-                  type: "button", "aria-label": (/^zh/i.test(ye.locale) ? "移除技能 " : "Remove skill ") + ref.name,
-                  onClick: event => { event.stopPropagation(); __cpSkills.remove(ref.id); }, children: "×"
+                title: ref.name,
+                children: [l.jsx("span", {
+                  className: "claw-skill-reference-icon",
+                  "aria-hidden": "true",
+                  children: l.jsx("svg", {
+                    viewBox: "0 0 24 24", width: 13, height: 13, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round",
+                    children: l.jsx("path", { d: "M6 4h12v16l-6-4-6 4z" })
+                  })
+                }), l.jsx("span", {
+                  className: "claw-skill-reference-label",
+                  children: ref.name
+                }), l.jsx("button", {
+                  type: "button",
+                  "aria-label": (/^zh/i.test(ye.locale) ? "移除技能 " : "Remove skill ") + ref.name,
+                  onClick: event => { event.stopPropagation(); __cpSkills.remove(ref.id); },
+                  children: l.jsx("svg", {
+                    viewBox: "0 0 12 12", width: 11, height: 11, fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true",
+                    children: l.jsx("path", { d: "M3 3l6 6M9 3l-6 6" })
+                  })
                 })]
               }, ref.id))
             }), l.jsx(_S, {
