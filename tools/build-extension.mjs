@@ -42,7 +42,8 @@ function copyDir(srcDir, dstDir) {
 }
 
 function stagePublic() {
-  rmrf(path.join(root, '.vite-build'));
+  // 只清理 public 暂存目录，保留 .vite-build/metafile（单例门禁用）与 _backup_pre_phase3（改前备份）
+  rmrf(staging);
   mkdirp(staging);
   for (const d of STATIC_DIRS) {
     const s = path.join(root, d);

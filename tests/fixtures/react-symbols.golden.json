@@ -1,0 +1,255 @@
+{
+  "meta": {
+    "barrel": "index-BVS4T5_D.js",
+    "i18n": "index-5uYI7rOK.js",
+    "generatedBy": "tests/helpers/react-symbol-probe.cjs"
+  },
+  "exports": {
+    "index-BVS4T5_D.js": {
+      "R": {
+        "type": "object",
+        "isArray": false,
+        "keyCount": 42,
+        "keys": [
+          "Activity",
+          "Children",
+          "Component",
+          "Fragment",
+          "Profiler",
+          "PureComponent",
+          "StrictMode",
+          "Suspense",
+          "__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "__COMPILER_RUNTIME",
+          "cache",
+          "cacheSignal",
+          "cloneElement",
+          "createContext",
+          "createElement",
+          "createRef",
+          "forwardRef",
+          "isValidElement",
+          "lazy",
+          "memo",
+          "startTransition",
+          "unstable_useCacheRefresh",
+          "use",
+          "useActionState",
+          "useCallback",
+          "useContext",
+          "useDebugValue",
+          "useDeferredValue",
+          "useEffect",
+          "useEffectEvent",
+          "useId",
+          "useImperativeHandle",
+          "useInsertionEffect",
+          "useLayoutEffect",
+          "useMemo",
+          "useOptimistic",
+          "useReducer",
+          "useRef",
+          "useState",
+          "useSyncExternalStore",
+          "useTransition",
+          "version"
+        ],
+        "version": "19.2.4"
+      },
+      "a": {
+        "type": "function",
+        "length": 0,
+        "displayName": null
+      },
+      "b": {
+        "type": "function",
+        "length": 0,
+        "displayName": null
+      },
+      "c": {
+        "type": "object",
+        "special": "globalThis"
+      },
+      "d": {
+        "type": "object",
+        "isArray": false,
+        "keyCount": 43,
+        "keys": [
+          "Activity",
+          "Children",
+          "Component",
+          "Fragment",
+          "Profiler",
+          "PureComponent",
+          "StrictMode",
+          "Suspense",
+          "__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "__COMPILER_RUNTIME",
+          "cache",
+          "cacheSignal",
+          "cloneElement",
+          "createContext",
+          "createElement",
+          "createRef",
+          "default",
+          "forwardRef",
+          "isValidElement",
+          "lazy",
+          "memo",
+          "startTransition",
+          "unstable_useCacheRefresh",
+          "use",
+          "useActionState",
+          "useCallback",
+          "useContext",
+          "useDebugValue",
+          "useDeferredValue",
+          "useEffect",
+          "useEffectEvent",
+          "useId",
+          "useImperativeHandle",
+          "useInsertionEffect",
+          "useLayoutEffect",
+          "useMemo",
+          "useOptimistic",
+          "useReducer",
+          "useRef",
+          "useState",
+          "useSyncExternalStore",
+          "useTransition",
+          "version"
+        ],
+        "version": "19.2.4"
+      },
+      "e": {
+        "type": "function",
+        "length": 1,
+        "displayName": null
+      },
+      "g": {
+        "type": "function",
+        "length": 1,
+        "displayName": null
+      },
+      "j": {
+        "type": "object",
+        "isArray": false,
+        "keyCount": 3,
+        "keys": [
+          "Fragment",
+          "jsx",
+          "jsxs"
+        ]
+      },
+      "r": {
+        "type": "object",
+        "isArray": false,
+        "keyCount": 42,
+        "keys": [
+          "Activity",
+          "Children",
+          "Component",
+          "Fragment",
+          "Profiler",
+          "PureComponent",
+          "StrictMode",
+          "Suspense",
+          "__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "__COMPILER_RUNTIME",
+          "cache",
+          "cacheSignal",
+          "cloneElement",
+          "createContext",
+          "createElement",
+          "createRef",
+          "forwardRef",
+          "isValidElement",
+          "lazy",
+          "memo",
+          "startTransition",
+          "unstable_useCacheRefresh",
+          "use",
+          "useActionState",
+          "useCallback",
+          "useContext",
+          "useDebugValue",
+          "useDeferredValue",
+          "useEffect",
+          "useEffectEvent",
+          "useId",
+          "useImperativeHandle",
+          "useInsertionEffect",
+          "useLayoutEffect",
+          "useMemo",
+          "useOptimistic",
+          "useReducer",
+          "useRef",
+          "useState",
+          "useSyncExternalStore",
+          "useTransition",
+          "version"
+        ],
+        "version": "19.2.4"
+      }
+    },
+    "index-5uYI7rOK.js": {
+      "A": {
+        "type": "object",
+        "isArray": true,
+        "length": 2,
+        "value": [
+          "en-US",
+          "zh-CN"
+        ]
+      },
+      "I": {
+        "type": "function",
+        "length": 1,
+        "displayName": null
+      },
+      "L": {
+        "type": "object",
+        "isArray": false,
+        "keyCount": 2,
+        "keys": [
+          "en-US",
+          "zh-CN"
+        ]
+      },
+      "M": {
+        "type": "object",
+        "isArray": false,
+        "memo": true,
+        "$$typeof": "Symbol(react.memo)",
+        "displayName": "MemoizedFormattedMessage",
+        "typeDisplayName": "FormattedMessage"
+      },
+      "R": {
+        "type": "object",
+        "isArray": false,
+        "keyCount": 3,
+        "keys": [
+          "createRoot",
+          "hydrateRoot",
+          "version"
+        ],
+        "version": "19.2.4"
+      },
+      "a": {
+        "type": "function",
+        "length": 0,
+        "displayName": null
+      },
+      "r": {
+        "type": "function",
+        "length": 0,
+        "displayName": null
+      },
+      "u": {
+        "type": "function",
+        "length": 0,
+        "displayName": null
+      }
+    }
+  }
+}

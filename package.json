@@ -15,10 +15,15 @@
     "compare:bundles": "node tools/compare-bundles.mjs"
   },
   "devDependencies": {
+    "@rollup/plugin-commonjs": "^25.0.8",
+    "@rollup/plugin-node-resolve": "^15.3.1",
     "playwright": "^1.59.1",
     "vite": "^6.4.6"
   },
   "dependencies": {
-    "punycode": "2.3.1"
+    "punycode": "2.3.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-intl": "12.2.2"
   }
 }

@@ -37,14 +37,14 @@ function testSidepanelLocaleFallsBackToBrowserLanguage() {
 
   assert.match(
     source,
-    /const kn = \[\s*"en-US",\s*"zh-CN",\s*"zh-TW",\s*"de-DE",\s*"fr-FR",\s*"ko-KR",\s*"ja-JP",\s*"es-419",\s*"es-ES",\s*"it-IT",\s*"hi-IN",\s*"pt-BR",\s*"id-ID",?\s*\];/s,
-    "sidepanel intl runtime should register zh-CN and zh-TW as supported locales"
+    /const kn = \[\s*"en-US",\s*"zh-CN",?\s*\];/s,
+    "sidepanel intl runtime should register zh-CN and en-US as supported locales"
   );
 
   assert.match(
     source,
-    /"zh-TW": "繁體中文"/,
-    "sidepanel intl runtime should expose a Traditional Chinese locale label"
+    /"zh-CN": "简体中文"/,
+    "sidepanel intl runtime should expose a Simplified Chinese locale label"
   );
 
   assert.match(

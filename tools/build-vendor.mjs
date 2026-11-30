@@ -1,46 +1,163 @@
 // tools/build-vendor.mjs
-// Phase 2 · 逐块 vendor 构建：把 src/vendor 下的转接层用 esbuild 打成
-// 「与旧 assets chunk 同名同位置」的等价 chunk，随后由 tools/build-extension.mjs 原样复制进 dist。
+// 逐块 vendor 构建：把 src/vendor 下的转接层/重写层打成「与旧 assets chunk 同名同位置」
+// 的等价 chunk，随后由 tools/build-extension.mjs 原样复制进 dist。
 //
-// 当前登记：punycode
-//   源: src/vendor/punycode.shim.mjs
-//   目标: assets/punycode.es6-D49_gIz_.js   (名字必须与旧 chunk 完全一致，消费方 import 才不会断)
-//   npm: punycode@2.3.1（精确）
+// 两个 bundler：
+//   · esbuild —— 用于 punycode（真叶子库）与 react-barrel（React 单例桶）。
+//   · rollup  —— 用于 i18n 融合块。原因：旧 assets/index-5uYI7rOK.js 是**未压缩**产物，
+//     既有 anchor 回归测试按字面匹配第一方文本（const kn / dataset.cpUiLocale = t; /
+//     kn.find((e) => …) / 中文标签）。esbuild 在 bundle 时会把顶层 const 降级为 var、
+//     并对与依赖冲突/同名遮蔽的局部名做改名（t→t2、e→e3…），破坏这些文本锚点；
+//     rollup 保留 ESM 顶层 const 与函数内标识符与遮蔽语义（CJS 依赖被包进函数作用域），
+//     与原始 Vite/rollup 产物一致，从而 anchor 测试无需改动即可通过。
+//
+// 每个产物同时落一份 esbuild 兼容的 metafile 到 .vite-build/metafile/<chunk>.meta.json，
+// 供 tools/check-react-singleton.mjs 做「React 只在桶内、融合块 external 到桶」的门禁。
 //
 // 用法: node tools/build-vendor.mjs   （或 npm run build:vendor）
 import path from 'node:path';
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
+import { rollup } from 'rollup';
+import nodeResolve from '@rollup/plugin-node-resolve';
+import commonjs from '@rollup/plugin-commonjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const metaDir = path.join(root, '.vite-build/metafile');
 
-// 已剥离的叶子 vendor 登记表
+const shimReact = path.join(root, 'src/vendor/react-singleton-shim.cjs');
+const shimJsx = path.join(root, 'src/vendor/jsx-runtime-singleton-shim.cjs');
+
+// 把被打包依赖内部对 react / react/jsx-runtime 的 require 重定向到单例桥，
+// 并把桶 ./index-BVS4T5_D.js 标记 external（运行时按相对路径解析到同目录桶）。
+const singletonPlugin = {
+  name: 'react-singleton',
+  setup(build) {
+    build.onResolve({ filter: /^react$/ }, () => ({ path: shimReact }));
+    build.onResolve({ filter: /^react\/jsx-runtime$/ }, () => ({ path: shimJsx }));
+    build.onResolve({ filter: /^react\/jsx-dev-runtime$/ }, () => ({ path: shimJsx }));
+    build.onResolve({ filter: /(^|\/)index-BVS4T5_D\.js$/ }, () => ({ path: './index-BVS4T5_D.js', external: true }));
+  },
+};
+// rollup 版单例插件（resolveId 形态）
+const singletonPluginRollup = {
+  name: 'react-singleton',
+  resolveId(source) {
+    if (source === 'react') return shimReact;
+    if (source === 'react/jsx-runtime' || source === 'react/jsx-dev-runtime') return shimJsx;
+    if (/(^|\/)index-BVS4T5_D\.js$/.test(source)) return { id: './index-BVS4T5_D.js', external: true };
+    return null;
+  },
+};
+// 把 process.env.NODE_ENV 固定为 "production"（浏览器无 process）
+const nodeEnvPlugin = {
+  name: 'node-env',
+  transform(code) { return { code: code.replace(/process\.env\.NODE_ENV/g, '"production"'), map: null }; },
+};
+// react-intl 的 intl Context 用**全局单例**承载（与原 index-5uYI7rOK.js 及 useStorageState 等
+// 其它 chunk 内自带的 react-intl 副本共享同一个 context）。原因：旧产物里 react-intl 被重复
+// 打进多个 chunk，作者用 `window.__REACT_INTL_CONTEXT__ ||= createContext(null)` 让它们共享
+// 同一个 context；若重建块用 npm 私有 context，则其它 chunk（如 useStorageState 的弹窗）
+// 的 useIntl 读不到 Provider → 抛 "[React Intl] Could not find required intl object" →
+// React 19 卸载整根（表现为点“语言”后 UI 消失卡死）。此处等价还原该全局单例约定。
+const intlContextSingletonPlugin = {
+  name: 'intl-context-singleton',
+  transform(code, id) {
+    if (
+      /[\\/]node_modules[\\/]react-intl[\\/]index\.js$/.test(id) &&
+      code.includes('const IntlContext = React.createContext(null);')
+    ) {
+      return {
+        code: code.replace(
+          'const IntlContext = React.createContext(null);',
+          'const IntlContext = (globalThis.__REACT_INTL_CONTEXT__ ||= React.createContext(null));',
+        ),
+        map: null,
+      };
+    }
+    return null;
+  },
+};
+
 const VENDORS = [
   {
     name: 'punycode',
+    bundler: 'esbuild',
     entry: 'src/vendor/punycode.shim.mjs',
     out: 'assets/punycode.es6-D49_gIz_.js',
+  },
+  {
+    name: 'react-barrel',
+    bundler: 'esbuild',
+    entry: 'src/vendor/react-barrel.entry.mjs',
+    out: 'assets/index-BVS4T5_D.js',
+    define: { 'process.env.NODE_ENV': '"production"' },
+  },
+  {
+    name: 'i18n',
+    bundler: 'rollup',
+    entry: 'src/vendor/i18n.entry.mjs',
+    out: 'assets/index-5uYI7rOK.js',
   },
 ];
 
 const log = (...a) => console.log('[vendor]', ...a);
+const metaPathFor = (out) => path.join(metaDir, path.basename(out).replace(/\.js$/, '.meta.json'));
+
+async function buildEsbuild(v) {
+  const entry = path.join(root, v.entry);
+  const out = path.join(root, v.out);
+  const result = await esbuild.build({
+    entryPoints: [entry],
+    outfile: out,
+    bundle: true,
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2020',
+    minify: v.minify !== false,
+    legalComments: 'none',
+    charset: 'utf8',
+    metafile: true,
+    plugins: v.plugins || [],
+    define: v.define || {},
+    logLevel: 'warning',
+  });
+  fs.writeFileSync(metaPathFor(out), JSON.stringify(result.metafile, null, 2) + '\n', 'utf8');
+}
+
+async function buildRollup(v) {
+  const entry = path.join(root, v.entry);
+  const out = path.join(root, v.out);
+  const bundle = await rollup({
+    input: entry,
+    plugins: [
+      singletonPluginRollup,
+      nodeEnvPlugin,
+      intlContextSingletonPlugin,
+      nodeResolve({ browser: true, preferBuiltins: false }),
+      commonjs(),
+    ],
+    onwarn() {},
+  });
+  const { output } = await bundle.generate({ format: 'esm', exports: 'named', sourcemap: false });
+  const code = output.map((o) => o.code || '').join('');
+  fs.writeFileSync(out, code, 'utf8');
+  // 合成 esbuild 兼容 metafile（inputs 取 rollup 模块 id）
+  const ids = (bundle.cache && bundle.cache.modules ? bundle.cache.modules.map((m) => m.id) : []);
+  const inputs = {};
+  for (const id of ids) inputs[id] = { bytes: 0 };
+  inputs[entry] = { bytes: code.length };
+  fs.writeFileSync(metaPathFor(out), JSON.stringify({ inputs }, null, 2) + '\n', 'utf8');
+  await bundle.close();
+}
 
 async function main() {
+  fs.mkdirSync(metaDir, { recursive: true });
   for (const v of VENDORS) {
-    const entry = path.join(root, v.entry);
-    const out = path.join(root, v.out);
-    await esbuild.build({
-      entryPoints: [entry],
-      outfile: out,
-      bundle: true,
-      format: 'esm',
-      platform: 'browser',
-      target: 'es2020',
-      minify: true,          // vendor 产物按常规压缩；可读源码在 src/vendor
-      legalComments: 'none',
-      logLevel: 'warning',
-    });
-    log(`built ${v.name}: ${v.entry} -> ${v.out}`);
+    if (v.bundler === 'rollup') await buildRollup(v);
+    else await buildEsbuild(v);
+    log(`built ${v.name} (${v.bundler}): ${v.entry} -> ${v.out}  (+metafile)`);
   }
   log(`done (${VENDORS.length} vendor chunk(s))`);
 }
