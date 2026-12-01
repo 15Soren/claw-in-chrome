@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { readOptionsSource } = require("../helpers/options-source.cjs");
 
 const rootDir = path.join(__dirname, "..", "..");
 const storageChunkPath = path.join(rootDir, "assets", "useStorageState-hbwNMVUA.js");
@@ -91,7 +92,7 @@ function testModelsConfigReaderSupportsValueLabelAliases() {
 }
 
 function testShortcutModalTracksResolvedDefaultModel() {
-  const source = read(optionsBundlePath);
+  const source = readOptionsSource();
   assertIncludesNormalized(
     source,
     'const __cpShortcutFallbackModelId = "claude-sonnet-4-5-20250929";',

@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { readOptionsSource } = require("../helpers/options-source.cjs");
 
 const rootDir = path.join(__dirname, "..", "..");
 const settingsPath = path.join(rootDir, "custom-provider-settings.js");
@@ -9,7 +10,7 @@ const zhCustomI18nPath = path.join(rootDir, "i18n", "custom", "zh-CN.js");
 
 function main() {
   const settingsSource = fs.readFileSync(settingsPath, "utf8");
-  const optionsBundleSource = fs.readFileSync(optionsBundlePath, "utf8");
+  const optionsBundleSource = readOptionsSource();
   const zhCustomI18nSource = fs.readFileSync(zhCustomI18nPath, "utf8");
 
   assert.match(

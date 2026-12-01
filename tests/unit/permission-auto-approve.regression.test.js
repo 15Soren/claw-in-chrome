@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { readOptionsSource } = require("../helpers/options-source.cjs");
 const vm = require("node:vm");
 
 const rootDir = path.join(__dirname, "..", "..");
@@ -15,7 +16,7 @@ const zhTwPath = path.join(rootDir, "i18n", "zh-TW.json");
 const contractSource = fs.readFileSync(contractPath, "utf8");
 const mcpPermissionsSource = fs.readFileSync(mcpPermissionsPath, "utf8");
 const sidepanelSource = fs.readFileSync(sidepanelPath, "utf8");
-const optionsSource = fs.readFileSync(optionsPath, "utf8");
+const optionsSource = readOptionsSource();
 const enUsStrings = JSON.parse(fs.readFileSync(enUsPath, "utf8"));
 const zhCnStrings = JSON.parse(fs.readFileSync(zhCnPath, "utf8"));
 const zhTwStrings = JSON.parse(fs.readFileSync(zhTwPath, "utf8"));

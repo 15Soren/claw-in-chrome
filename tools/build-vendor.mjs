@@ -120,6 +120,20 @@ const pairingAliasPlugin = {
   },
 };
 
+// Options 页专用：4 个兄弟 chunk 的 import 在 esbuild 侧标记 external（原样保留相对引用）。
+// 用 esbuild（而非 rollup）打包：esbuild 保留源码的 import 别名与局部短名，不改写为导出名，
+// 从而保证 __cp* 锚点与 `r.CHECK_NOW` 等文本与原产物一致（rollup 会把外部导入重挂到导出名、
+// 与页面内同名顶层 const 冲突后加 $1 后缀，破坏锚点）。
+const optionsExternalPlugin = {
+  name: 'options-external',
+  setup(build) {
+    build.onResolve(
+      { filter: /(?:^|\/)(index-5uYI7rOK|index-BVS4T5_D|useStorageState-hbwNMVUA|PermissionManager-9s959502)\.js$/ },
+      (args) => ({ path: args.path, external: true }),
+    );
+  },
+};
+
 const VENDORS = [
   {
     name: 'punycode',
@@ -149,6 +163,20 @@ const VENDORS = [
     treeshake: false, // 保留全部 __cp* 保真锚点声明，避免被摇树删除
     plugins: [pairingAliasPlugin, tsPlugin],
   },
+  {
+    // Batch ①+④：options 页已按域拆到 src/pages/options/（options-icons.tsx / options-nav-locale.ts
+    // 由 options.page.ts import）。此处用 esbuild 从源码打包为同名 chunk：4 个兄弟 chunk 走
+    // optionsExternalPlugin 原样 external，保持本项目“React 单例桶 + i18n 融合块”不变。
+    // 不走 rollup：rollup 会把外部导入重挂到导出名并与页面同名顶层 const 冲突（加 $1 后缀）。
+    name: 'options-page',
+    bundler: 'esbuild',
+    entry: 'src/pages/options/options.page.ts',
+    out: 'assets/options-Hyb_OzME.js',
+    target: 'es2022',
+    minify: false,
+    treeShaking: false, // 保留 __cp* 保真锚点声明，避免被摇树删除
+    plugins: [optionsExternalPlugin],
+  },
 ];
 
 const log = (...a) => console.log('[vendor]', ...a);
@@ -163,11 +191,12 @@ async function buildEsbuild(v) {
     bundle: true,
     format: 'esm',
     platform: 'browser',
-    target: 'es2020',
+    target: v.target || 'es2020',
     minify: v.minify !== false,
     legalComments: 'none',
     charset: 'utf8',
     metafile: true,
+    treeShaking: v.treeShaking === undefined ? true : v.treeShaking,
     plugins: v.plugins || [],
     define: v.define || {},
     logLevel: 'warning',
@@ -181,6 +210,7 @@ async function buildRollup(v) {
   const bundle = await rollup({
     input: entry,
     treeshake: v.treeshake === undefined ? true : v.treeshake,
+    external: v.external || [],
     plugins: [
       ...(v.plugins || []),
       singletonPluginRollup,
@@ -191,7 +221,12 @@ async function buildRollup(v) {
     ],
     onwarn() {},
   });
-  const { output } = await bundle.generate({ format: 'esm', exports: 'named', sourcemap: false });
+  const { output } = await bundle.generate({
+    format: 'esm',
+    exports: 'named',
+    sourcemap: false,
+    paths: v.outputPaths || {},
+  });
   const code = output.map((o) => o.code || '').join('');
   fs.writeFileSync(out, code, 'utf8');
   // 合成 esbuild 兼容 metafile（inputs 取 rollup 模块 id）
@@ -203,10 +238,17 @@ async function buildRollup(v) {
   await bundle.close();
 }
 
+async function buildCopy(v) {
+  const entry = path.join(root, v.entry);
+  const out = path.join(root, v.out);
+  fs.copyFileSync(entry, out);
+}
+
 async function main() {
   fs.mkdirSync(metaDir, { recursive: true });
   for (const v of VENDORS) {
     if (v.bundler === 'rollup') await buildRollup(v);
+    else if (v.bundler === 'copy') await buildCopy(v);
     else await buildEsbuild(v);
     log(`built ${v.name} (${v.bundler}): ${v.entry} -> ${v.out}  (+metafile)`);
   }

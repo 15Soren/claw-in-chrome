@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { readOptionsSource } = require("../helpers/options-source.cjs");
 
 const rootDir = path.join(__dirname, "..", "..");
 const intlRuntimePath = path.join(rootDir, "assets", "index-5uYI7rOK.js");
@@ -10,7 +11,7 @@ const optionsUpdatePreviewPath = path.join(rootDir, "options-update-preview.loca
 
 function main() {
   const intlRuntimeSource = fs.readFileSync(intlRuntimePath, "utf8");
-  const optionsBundleSource = fs.readFileSync(optionsBundlePath, "utf8");
+  const optionsBundleSource = readOptionsSource();
   const optionsEnhancerSource = fs.readFileSync(optionsEnhancerPath, "utf8");
   const optionsUpdatePreviewSource = fs.readFileSync(optionsUpdatePreviewPath, "utf8");
 

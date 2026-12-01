@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { readOptionsSource } = require("../helpers/options-source.cjs");
 const vm = require("node:vm");
 
 const rootDir = path.join(__dirname, "..", "..");
@@ -1113,7 +1114,7 @@ async function testContentScriptAnchorsExist() {
 }
 
 async function testOptionsBundleAnchorsExist() {
-  const source = read(optionsBundlePath);
+  const source = readOptionsSource();
   assertIncludes(source, "const __cpOptionsSettingsTabHashParser = cpGetSettingsTabFromHash;", "options bundle");
   assertIncludes(source, "const __cpOptionsSubviewHashParser = cpGetOptionsSubviewFromHash;", "options bundle");
   assertIncludes(source, "const __cpOptionsSettingsTabWhitelist = __cpOptionsSettingsTabTokens;", "options bundle");
