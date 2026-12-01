@@ -1,3 +1,166 @@
+// src/pages/options/options-nav-locale.ts
+var cpGithubUpdateStrings = {
+  zh: {
+    title: "扩展更新",
+    subtitle: "你可以在这里检查新版本，并跳转到发布页下载最新版插件。",
+    currentVersion: "当前版本",
+    latestVersion: "最新版本",
+    lastCheckedAt: "最后检查",
+    notes: "更新说明",
+    latestReady: "已是最新版本",
+    updateAvailable: "发现新版本，建议尽快手动升级。",
+    neverChecked: "尚未检查更新",
+    notesFallback: "当前发布没有附带详细更新说明。",
+    autoCheckLabel: "自动检查更新",
+    autoCheckHelp: "开启后会在启动扩展时和每 24 小时自动检查 GitHub Release。",
+    autoCheckOn: "已开启",
+    autoCheckOff: "已关闭",
+    autoCheckSavedOn: "已开启自动检查更新。",
+    autoCheckSavedOff: "已关闭自动检查更新。",
+    viewRelease: "查看发布页",
+    downloadZip: "下载最新版本",
+    checkNow: "立即检查更新",
+    checking: "正在检查 GitHub Release...",
+    checkFailed: "检查更新失败：{message}",
+    checkSucceeded: "已刷新到最新发布信息。",
+    openReleaseFailed: "打开发布页失败：{message}",
+    openDownloadFailed: "打开下载页失败：{message}",
+    unknown: "未知"
+  },
+  en: {
+    title: "Extension updates",
+    subtitle: "GitHub builds are updated manually. Check for new releases here and jump to the release page to download the latest ZIP.",
+    currentVersion: "Current version",
+    latestVersion: "Latest version",
+    lastCheckedAt: "Last checked",
+    notes: "Release notes",
+    latestReady: "You are on the latest version",
+    updateAvailable: "A newer version is available. Manual upgrade is recommended.",
+    neverChecked: "No update check yet",
+    notesFallback: "This release does not include detailed notes.",
+    autoCheckLabel: "Auto-check updates",
+    autoCheckHelp: "When enabled, the extension checks GitHub Releases on startup and once every 24 hours.",
+    autoCheckOn: "Enabled",
+    autoCheckOff: "Disabled",
+    autoCheckSavedOn: "Automatic update checks enabled.",
+    autoCheckSavedOff: "Automatic update checks disabled.",
+    viewRelease: "Open release",
+    downloadZip: "Download ZIP",
+    checkNow: "Check now",
+    checking: "Checking GitHub Release...",
+    checkFailed: "Update check failed: {message}",
+    checkSucceeded: "Release metadata refreshed.",
+    openReleaseFailed: "Failed to open release page: {message}",
+    openDownloadFailed: "Failed to open download page: {message}",
+    unknown: "Unknown"
+  }
+};
+function cpGithubUpdateInterpolate(e8, t8) {
+  return String(e8 || "").replace(
+    /\{(\w+)\}/g,
+    (e9, a8) => t8 && t8[a8] != null ? String(t8[a8]) : ""
+  );
+}
+function cpGetOptionsLocaleKey(e8) {
+  return String(e8 || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+}
+function cpGetGithubUpdateStrings(e8) {
+  return cpGithubUpdateStrings[cpGetOptionsLocaleKey(e8)];
+}
+var cpOptionsNavStrings = {
+  zh: {
+    provider: "模型供应商",
+    session: "会话管理",
+    prompt: "提示词修改",
+    mcp: "MCP"
+  },
+  en: {
+    provider: "Model provider",
+    session: "Session management",
+    prompt: "Prompt overrides",
+    mcp: "MCP"
+  }
+};
+function cpGetOptionsNavStrings(e8) {
+  return cpOptionsNavStrings[cpGetOptionsLocaleKey(e8)];
+}
+var __cpOptionsSettingsTabTokenPermissions = "permissions";
+var __cpOptionsSettingsTabTokenPrompts = "prompts";
+var __cpOptionsSettingsTabTokenOptions = "options";
+var __cpOptionsSettingsTabTokenInternal = "internal";
+var __cpOptionsSettingsTabTokens = [
+  __cpOptionsSettingsTabTokenPermissions,
+  __cpOptionsSettingsTabTokenPrompts,
+  __cpOptionsSettingsTabTokenOptions,
+  __cpOptionsSettingsTabTokenInternal
+];
+var __cpOptionsSettingsTabDefaultToken = __cpOptionsSettingsTabTokenPermissions;
+var __cpOptionsSettingsTabWhitelist = __cpOptionsSettingsTabTokens;
+var __cpOptionsHashParamProviderKey = "provider";
+var __cpOptionsHashParamTruthyValue = "true";
+var __cpOptionsHashParamProviderAliasSessions = "sessions";
+var __cpOptionsHashParamProviderAliasPrompts = "prompts";
+var __cpOptionsHashChangeEventName = "hashchange";
+function cpGetSettingsTabFromHash(e8) {
+  const t8 = String(e8 || window.location.hash || "").replace(/^#/, "").split("?")[0];
+  return __cpOptionsSettingsTabWhitelist.includes(t8) ? t8 : __cpOptionsSettingsTabDefaultToken;
+}
+function cpGetOptionsSubviewFromHash(e8) {
+  const t8 = String(e8 || window.location.hash || "").replace(/^#/, "");
+  const a8 = t8.split("?");
+  if ((a8[0] || __cpOptionsSettingsTabDefaultToken).toLowerCase() !== __cpOptionsSettingsTabTokenOptions) {
+    return "";
+  }
+  const s9 = String(
+    new URLSearchParams(a8[1] || "").get(__cpOptionsHashParamProviderKey) || ""
+  ).trim().toLowerCase();
+  if (s9 === __cpOptionsHashParamTruthyValue || s9 === __cpOptionsProviderSubviewToken) {
+    return __cpOptionsProviderSubviewToken;
+  }
+  if (s9 === __cpOptionsSessionSubviewToken || s9 === __cpOptionsHashParamProviderAliasSessions) {
+    return __cpOptionsSessionSubviewToken;
+  }
+  if (s9 === __cpOptionsPromptSubviewToken || s9 === __cpOptionsHashParamProviderAliasPrompts) {
+    return __cpOptionsPromptSubviewToken;
+  }
+  if (s9 === __cpOptionsMcpSubviewToken) {
+    return __cpOptionsMcpSubviewToken;
+  }
+  return "";
+}
+var __cpOptionsSettingsTabHashParser = cpGetSettingsTabFromHash;
+var __cpOptionsSubviewHashParser = cpGetOptionsSubviewFromHash;
+var __cpOptionsProviderSubviewToken = "provider";
+var __cpOptionsSessionSubviewToken = "session";
+var __cpOptionsPromptSubviewToken = "prompt";
+var __cpOptionsMcpSubviewToken = "mcp";
+function cpGithubSendRuntimeMessage(e8) {
+  return new Promise((t8) => {
+    try {
+      chrome.runtime.sendMessage(e8, (a8) => {
+        if (chrome.runtime.lastError) {
+          t8({
+            ok: false,
+            error: chrome.runtime.lastError.message
+          });
+          return;
+        }
+        t8(
+          a8 || {
+            ok: true
+          }
+        );
+      });
+    } catch (e9) {
+      t8({
+        ok: false,
+        error: String(e9?.message || e9 || "")
+      });
+    }
+  });
+}
+var __cpOptionsGithubRuntimeMessageBridge = cpGithubSendRuntimeMessage;
+
 // src/pages/options/options-icons.tsx
 import { r as s } from "./index-BVS4T5_D.js";
 import { v as i, Q as o } from "./useStorageState-hbwNMVUA.js";
@@ -134,18 +297,18 @@ var B = /* @__PURE__ */ new Map([
   ]
 ]);
 var V = s.forwardRef(
-  (e2, t2) => s.createElement(i, {
-    ref: t2,
-    ...e2,
+  (e8, t8) => s.createElement(i, {
+    ref: t8,
+    ...e8,
     weights: P
   })
 );
 V.displayName = "ListBulletsIcon";
 var W = V;
 var U = s.forwardRef(
-  (e2, t2) => s.createElement(i, {
-    ref: t2,
-    ...e2,
+  (e8, t8) => s.createElement(i, {
+    ref: t8,
+    ...e8,
     weights: B
   })
 );
@@ -262,208 +425,12 @@ var G = o("user", [
   ]
 ]);
 
-// src/pages/options/options-nav-locale.ts
-var cpGithubUpdateStrings = {
-  zh: {
-    title: "扩展更新",
-    subtitle: "你可以在这里检查新版本，并跳转到发布页下载最新版插件。",
-    currentVersion: "当前版本",
-    latestVersion: "最新版本",
-    lastCheckedAt: "最后检查",
-    notes: "更新说明",
-    latestReady: "已是最新版本",
-    updateAvailable: "发现新版本，建议尽快手动升级。",
-    neverChecked: "尚未检查更新",
-    notesFallback: "当前发布没有附带详细更新说明。",
-    autoCheckLabel: "自动检查更新",
-    autoCheckHelp: "开启后会在启动扩展时和每 24 小时自动检查 GitHub Release。",
-    autoCheckOn: "已开启",
-    autoCheckOff: "已关闭",
-    autoCheckSavedOn: "已开启自动检查更新。",
-    autoCheckSavedOff: "已关闭自动检查更新。",
-    viewRelease: "查看发布页",
-    downloadZip: "下载最新版本",
-    checkNow: "立即检查更新",
-    checking: "正在检查 GitHub Release...",
-    checkFailed: "检查更新失败：{message}",
-    checkSucceeded: "已刷新到最新发布信息。",
-    openReleaseFailed: "打开发布页失败：{message}",
-    openDownloadFailed: "打开下载页失败：{message}",
-    unknown: "未知"
-  },
-  en: {
-    title: "Extension updates",
-    subtitle: "GitHub builds are updated manually. Check for new releases here and jump to the release page to download the latest ZIP.",
-    currentVersion: "Current version",
-    latestVersion: "Latest version",
-    lastCheckedAt: "Last checked",
-    notes: "Release notes",
-    latestReady: "You are on the latest version",
-    updateAvailable: "A newer version is available. Manual upgrade is recommended.",
-    neverChecked: "No update check yet",
-    notesFallback: "This release does not include detailed notes.",
-    autoCheckLabel: "Auto-check updates",
-    autoCheckHelp: "When enabled, the extension checks GitHub Releases on startup and once every 24 hours.",
-    autoCheckOn: "Enabled",
-    autoCheckOff: "Disabled",
-    autoCheckSavedOn: "Automatic update checks enabled.",
-    autoCheckSavedOff: "Automatic update checks disabled.",
-    viewRelease: "Open release",
-    downloadZip: "Download ZIP",
-    checkNow: "Check now",
-    checking: "Checking GitHub Release...",
-    checkFailed: "Update check failed: {message}",
-    checkSucceeded: "Release metadata refreshed.",
-    openReleaseFailed: "Failed to open release page: {message}",
-    openDownloadFailed: "Failed to open download page: {message}",
-    unknown: "Unknown"
-  }
-};
-function cpGithubUpdateInterpolate(e2, t2) {
-  return String(e2 || "").replace(
-    /\{(\w+)\}/g,
-    (e3, a2) => t2 && t2[a2] != null ? String(t2[a2]) : ""
-  );
-}
-function cpGetOptionsLocaleKey(e2) {
-  return String(e2 || "").toLowerCase().startsWith("zh") ? "zh" : "en";
-}
-function cpGetGithubUpdateStrings(e2) {
-  return cpGithubUpdateStrings[cpGetOptionsLocaleKey(e2)];
-}
-var cpOptionsNavStrings = {
-  zh: {
-    provider: "模型供应商",
-    session: "会话管理",
-    prompt: "提示词修改",
-    mcp: "MCP"
-  },
-  en: {
-    provider: "Model provider",
-    session: "Session management",
-    prompt: "Prompt overrides",
-    mcp: "MCP"
-  }
-};
-function cpGetOptionsNavStrings(e2) {
-  return cpOptionsNavStrings[cpGetOptionsLocaleKey(e2)];
-}
-var __cpOptionsSettingsTabTokenPermissions = "permissions";
-var __cpOptionsSettingsTabTokenPrompts = "prompts";
-var __cpOptionsSettingsTabTokenOptions = "options";
-var __cpOptionsSettingsTabTokenInternal = "internal";
-var __cpOptionsSettingsTabTokens = [
-  __cpOptionsSettingsTabTokenPermissions,
-  __cpOptionsSettingsTabTokenPrompts,
-  __cpOptionsSettingsTabTokenOptions,
-  __cpOptionsSettingsTabTokenInternal
-];
-var __cpOptionsSettingsTabDefaultToken = __cpOptionsSettingsTabTokenPermissions;
-var __cpOptionsSettingsTabWhitelist = __cpOptionsSettingsTabTokens;
-var __cpOptionsHashParamProviderKey = "provider";
-var __cpOptionsHashParamTruthyValue = "true";
-var __cpOptionsHashParamProviderAliasSessions = "sessions";
-var __cpOptionsHashParamProviderAliasPrompts = "prompts";
-var __cpOptionsHashChangeEventName = "hashchange";
-function cpGetSettingsTabFromHash(e2) {
-  const t2 = String(e2 || window.location.hash || "").replace(/^#/, "").split("?")[0];
-  return __cpOptionsSettingsTabWhitelist.includes(t2) ? t2 : __cpOptionsSettingsTabDefaultToken;
-}
-function cpGetOptionsSubviewFromHash(e2) {
-  const t2 = String(e2 || window.location.hash || "").replace(/^#/, "");
-  const a2 = t2.split("?");
-  if ((a2[0] || __cpOptionsSettingsTabDefaultToken).toLowerCase() !== __cpOptionsSettingsTabTokenOptions) {
-    return "";
-  }
-  const s3 = String(
-    new URLSearchParams(a2[1] || "").get(__cpOptionsHashParamProviderKey) || ""
-  ).trim().toLowerCase();
-  if (s3 === __cpOptionsHashParamTruthyValue || s3 === __cpOptionsProviderSubviewToken) {
-    return __cpOptionsProviderSubviewToken;
-  }
-  if (s3 === __cpOptionsSessionSubviewToken || s3 === __cpOptionsHashParamProviderAliasSessions) {
-    return __cpOptionsSessionSubviewToken;
-  }
-  if (s3 === __cpOptionsPromptSubviewToken || s3 === __cpOptionsHashParamProviderAliasPrompts) {
-    return __cpOptionsPromptSubviewToken;
-  }
-  if (s3 === __cpOptionsMcpSubviewToken) {
-    return __cpOptionsMcpSubviewToken;
-  }
-  return "";
-}
-var __cpOptionsSettingsTabHashParser = cpGetSettingsTabFromHash;
-var __cpOptionsSubviewHashParser = cpGetOptionsSubviewFromHash;
-var __cpOptionsProviderSubviewToken = "provider";
-var __cpOptionsSessionSubviewToken = "session";
-var __cpOptionsPromptSubviewToken = "prompt";
-var __cpOptionsMcpSubviewToken = "mcp";
-function cpGithubSendRuntimeMessage(e2) {
-  return new Promise((t2) => {
-    try {
-      chrome.runtime.sendMessage(e2, (a2) => {
-        if (chrome.runtime.lastError) {
-          t2({
-            ok: false,
-            error: chrome.runtime.lastError.message
-          });
-          return;
-        }
-        t2(
-          a2 || {
-            ok: true
-          }
-        );
-      });
-    } catch (e3) {
-      t2({
-        ok: false,
-        error: String(e3?.message || e3 || "")
-      });
-    }
-  });
-}
-var __cpOptionsGithubRuntimeMessageBridge = cpGithubSendRuntimeMessage;
-
-// src/pages/options/options.page.ts
-import { u as e, M as t, R as a } from "./index-5uYI7rOK.js";
-import { r as s2, j as n, R as r } from "./index-BVS4T5_D.js";
-import {
-  V as c,
-  ao as m,
-  aa as h,
-  P as p,
-  X as u,
-  B as x,
-  aj as f,
-  Z as g,
-  _ as b,
-  E as y,
-  a8 as v,
-  ac as j,
-  ab as w,
-  K as k,
-  ad as M,
-  ae as N,
-  af as C,
-  ag as A,
-  N as S,
-  a5 as E,
-  ap as L,
-  aq as H
-} from "./useStorageState-hbwNMVUA.js";
-import {
-  S as T,
-  m as F,
-  c as Z,
-  g as O,
-  r as I,
-  n as R,
-  o as _
-} from "./PermissionManager-9s959502.js";
-var __cpOptionsDebugLog = (e2, t2, a2) => {
+// src/pages/options/options-github-section.tsx
+import { u as e, M as t } from "./index-5uYI7rOK.js";
+import { r as s2, j as n } from "./index-BVS4T5_D.js";
+var __cpOptionsDebugLog = (e8, t8, a8) => {
   try {
-    globalThis.__CP_OPTIONS_DEBUG__?.log(e2, t2, a2);
+    globalThis.__CP_OPTIONS_DEBUG__?.log(e8, t8, a8);
   } catch {
   }
 };
@@ -475,129 +442,129 @@ var cpGithubUpdateSection = () => {
     return null;
   }
   const {
-    STORAGE_KEYS: a2,
-    MESSAGE_TYPES: r2,
-    formatTimestamp: i3,
-    summarizeNotes: o3,
-    readStoredState: l2,
-    openReleasePage: d2,
-    openDownloadPage: c2,
-    createDefaultUpdateInfo: m2
+    STORAGE_KEYS: a8,
+    MESSAGE_TYPES: r8,
+    formatTimestamp: i9,
+    summarizeNotes: o9,
+    readStoredState: l8,
+    openReleasePage: d8,
+    openDownloadPage: c8,
+    createDefaultUpdateInfo: m8
   } = shared;
-  const __cpOptionsGithubUpdateStorageKeys = a2;
-  const __cpOptionsGithubUpdateMessageTypes = r2;
-  const __cpOptionsGithubUpdateInfoStorageKey = a2.INFO;
-  const __cpOptionsGithubUpdateAutoCheckStorageKey = a2.AUTO_CHECK_ENABLED;
-  const __cpOptionsGithubUpdateCheckNowAction = r2.CHECK_NOW;
-  const h2 = cpGetGithubUpdateStrings(locale);
-  const p2 = locale;
-  const u2 = globalThis.chrome?.runtime?.getManifest?.().version || "";
-  const [x2, f2] = s2.useState(() => ({
-    info: m2(u2),
+  const __cpOptionsGithubUpdateStorageKeys = a8;
+  const __cpOptionsGithubUpdateMessageTypes = r8;
+  const __cpOptionsGithubUpdateInfoStorageKey = a8.INFO;
+  const __cpOptionsGithubUpdateAutoCheckStorageKey = a8.AUTO_CHECK_ENABLED;
+  const __cpOptionsGithubUpdateCheckNowAction = r8.CHECK_NOW;
+  const h8 = cpGetGithubUpdateStrings(locale);
+  const p8 = locale;
+  const u8 = globalThis.chrome?.runtime?.getManifest?.().version || "";
+  const [x8, f8] = s2.useState(() => ({
+    info: m8(u8),
     autoCheckEnabled: true
   }));
-  const [g2, b2] = s2.useState("");
-  const [y2, v2] = s2.useState("");
+  const [g8, b8] = s2.useState("");
+  const [y8, v8] = s2.useState("");
   s2.useEffect(() => {
-    let e2 = true;
-    const t2 = async () => {
-      const t3 = await l2();
-      if (e2) {
-        f2(t3);
+    let e8 = true;
+    const t8 = async () => {
+      const t9 = await l8();
+      if (e8) {
+        f8(t9);
       }
     };
-    t2().catch(() => {
+    t8().catch(() => {
     });
-    const s3 = (t3, n2) => {
-      if (n2 !== "local") {
+    const s9 = (t9, n8) => {
+      if (n8 !== "local") {
         return;
       }
-      if (t3[a2.INFO] || t3[a2.AUTO_CHECK_ENABLED]) {
-        l2().then((t4) => {
-          if (e2) {
-            f2(t4);
+      if (t9[a8.INFO] || t9[a8.AUTO_CHECK_ENABLED]) {
+        l8().then((t10) => {
+          if (e8) {
+            f8(t10);
           }
         }).catch(() => {
         });
       }
     };
-    chrome.storage.onChanged.addListener(s3);
+    chrome.storage.onChanged.addListener(s9);
     return () => {
-      e2 = false;
-      chrome.storage.onChanged.removeListener(s3);
+      e8 = false;
+      chrome.storage.onChanged.removeListener(s9);
     };
-  }, [a2.AUTO_CHECK_ENABLED, a2.INFO, l2]);
-  const j2 = x2?.info || m2(u2);
-  const w2 = async (e2) => {
+  }, [a8.AUTO_CHECK_ENABLED, a8.INFO, l8]);
+  const j8 = x8?.info || m8(u8);
+  const w8 = async (e8) => {
     try {
       await chrome.storage.local.set({
-        [a2.AUTO_CHECK_ENABLED]: e2
+        [a8.AUTO_CHECK_ENABLED]: e8
       });
-      f2((t2) => ({
-        ...t2 || {},
-        autoCheckEnabled: e2,
-        info: t2?.info || j2
+      f8((t8) => ({
+        ...t8 || {},
+        autoCheckEnabled: e8,
+        info: t8?.info || j8
       }));
-      v2("success");
-      b2(e2 ? h2.autoCheckSavedOn : h2.autoCheckSavedOff);
-    } catch (e3) {
-      v2("error");
-      b2(
-        cpGithubUpdateInterpolate(h2.checkFailed, {
-          message: String(e3?.message || e3 || h2.unknown)
+      v8("success");
+      b8(e8 ? h8.autoCheckSavedOn : h8.autoCheckSavedOff);
+    } catch (e9) {
+      v8("error");
+      b8(
+        cpGithubUpdateInterpolate(h8.checkFailed, {
+          message: String(e9?.message || e9 || h8.unknown)
         })
       );
     }
   };
-  const k2 = async () => {
-    v2("info");
-    b2(h2.checking);
-    const e2 = await cpGithubSendRuntimeMessage({
-      type: r2.CHECK_NOW
+  const k8 = async () => {
+    v8("info");
+    b8(h8.checking);
+    const e8 = await cpGithubSendRuntimeMessage({
+      type: r8.CHECK_NOW
     });
-    if (!e2?.ok) {
-      v2("error");
-      b2(
-        cpGithubUpdateInterpolate(h2.checkFailed, {
-          message: e2?.error || h2.unknown
+    if (!e8?.ok) {
+      v8("error");
+      b8(
+        cpGithubUpdateInterpolate(h8.checkFailed, {
+          message: e8?.error || h8.unknown
         })
       );
       return;
     }
-    v2("success");
-    b2(h2.checkSucceeded);
+    v8("success");
+    b8(h8.checkSucceeded);
     try {
-      f2(await l2());
+      f8(await l8());
     } catch {
     }
   };
-  const M2 = async () => {
-    const e2 = await d2(j2);
-    if (!e2) {
-      v2("error");
-      b2(
-        cpGithubUpdateInterpolate(h2.openReleaseFailed, {
-          message: h2.unknown
+  const M8 = async () => {
+    const e8 = await d8(j8);
+    if (!e8) {
+      v8("error");
+      b8(
+        cpGithubUpdateInterpolate(h8.openReleaseFailed, {
+          message: h8.unknown
         })
       );
     }
   };
-  const N2 = async () => {
-    const e2 = await c2(j2);
-    if (!e2) {
-      v2("error");
-      b2(
-        cpGithubUpdateInterpolate(h2.openDownloadFailed, {
-          message: h2.unknown
+  const N8 = async () => {
+    const e8 = await c8(j8);
+    if (!e8) {
+      v8("error");
+      b8(
+        cpGithubUpdateInterpolate(h8.openDownloadFailed, {
+          message: h8.unknown
         })
       );
     }
   };
-  const __cpOptionsGithubAutoCheckToggle = w2;
-  const __cpOptionsGithubManualCheckHandler = k2;
-  const __cpOptionsGithubOpenReleaseHandler = M2;
-  const __cpOptionsGithubOpenDownloadHandler = N2;
-  const C2 = {
+  const __cpOptionsGithubAutoCheckToggle = w8;
+  const __cpOptionsGithubManualCheckHandler = k8;
+  const __cpOptionsGithubOpenReleaseHandler = M8;
+  const __cpOptionsGithubOpenDownloadHandler = N8;
+  const C8 = {
     success: {
       color: "#166534",
       background: "rgba(220, 252, 231, 0.72)"
@@ -610,8 +577,8 @@ var cpGithubUpdateSection = () => {
       color: "#1d4ed8",
       background: "rgba(219, 234, 254, 0.8)"
     }
-  }[y2 || "info"];
-  const A2 = (e2, t2) => n.jsxs("div", {
+  }[y8 || "info"];
+  const A8 = (e8, t8) => n.jsxs("div", {
     style: {
       borderRadius: "16px",
       border: "1px solid var(--border-subtle, rgba(148, 163, 184, 0.25))",
@@ -627,7 +594,7 @@ var cpGithubUpdateSection = () => {
           lineHeight: "1.5",
           color: "#64748b"
         },
-        children: e2
+        children: e8
       }),
       n.jsx("div", {
         style: {
@@ -637,7 +604,7 @@ var cpGithubUpdateSection = () => {
           color: "#0f172a",
           wordBreak: "break-word"
         },
-        children: t2 || h2.unknown
+        children: t8 || h8.unknown
       })
     ]
   });
@@ -658,18 +625,18 @@ var cpGithubUpdateSection = () => {
               children: [
                 n.jsx("h3", {
                   className: "cp-page-heading text-text-100 font-xl-bold",
-                  children: h2.title
+                  children: h8.title
                 }),
                 n.jsx("p", {
                   className: "cp-page-subheading text-text-300 font-base",
-                  children: h2.subtitle
+                  children: h8.subtitle
                 })
               ]
             }),
             n.jsx("div", {
               className: "cp-page-meta",
-              "data-tone": j2.hasUpdate ? "ready" : "loading",
-              children: j2.hasUpdate ? h2.updateAvailable : h2.latestReady
+              "data-tone": j8.hasUpdate ? "ready" : "loading",
+              children: j8.hasUpdate ? h8.updateAvailable : h8.latestReady
             }),
             n.jsxs("div", {
               style: {
@@ -678,11 +645,11 @@ var cpGithubUpdateSection = () => {
                 gap: "12px"
               },
               children: [
-                A2(h2.currentVersion, j2.currentVersion || h2.unknown),
-                A2(h2.latestVersion, j2.latestVersion || h2.latestReady),
-                A2(
-                  h2.lastCheckedAt,
-                  j2.lastCheckedAt ? i3(j2.lastCheckedAt, p2) : h2.neverChecked
+                A8(h8.currentVersion, j8.currentVersion || h8.unknown),
+                A8(h8.latestVersion, j8.latestVersion || h8.latestReady),
+                A8(
+                  h8.lastCheckedAt,
+                  j8.lastCheckedAt ? i9(j8.lastCheckedAt, p8) : h8.neverChecked
                 )
               ]
             }),
@@ -691,7 +658,7 @@ var cpGithubUpdateSection = () => {
               children: [
                 n.jsx("div", {
                   className: "cp-page-label",
-                  children: h2.notes
+                  children: h8.notes
                 }),
                 n.jsx("div", {
                   style: {
@@ -702,7 +669,7 @@ var cpGithubUpdateSection = () => {
                     wordBreak: "break-word",
                     whiteSpace: "pre-wrap"
                   },
-                  children: j2.notes ? o3(j2.notes, 600) : h2.notesFallback
+                  children: j8.notes ? o9(j8.notes, 600) : h8.notesFallback
                 })
               ]
             }),
@@ -714,11 +681,11 @@ var cpGithubUpdateSection = () => {
                   children: [
                     n.jsx("div", {
                       className: "cp-page-row-title",
-                      children: h2.autoCheckLabel
+                      children: h8.autoCheckLabel
                     }),
                     n.jsx("p", {
                       className: "cp-page-row-help",
-                      children: h2.autoCheckHelp
+                      children: h8.autoCheckHelp
                     })
                   ]
                 }),
@@ -732,34 +699,34 @@ var cpGithubUpdateSection = () => {
                   children: [
                     n.jsx("div", {
                       className: "cp-page-meta",
-                      "data-tone": x2.autoCheckEnabled ? "ready" : "",
-                      children: x2.autoCheckEnabled ? h2.autoCheckOn : h2.autoCheckOff
+                      "data-tone": x8.autoCheckEnabled ? "ready" : "",
+                      children: x8.autoCheckEnabled ? h8.autoCheckOn : h8.autoCheckOff
                     }),
                     n.jsx("button", {
                       type: "button",
                       className: "cp-page-toggle",
-                      "data-enabled": x2.autoCheckEnabled ? "true" : "false",
+                      "data-enabled": x8.autoCheckEnabled ? "true" : "false",
                       role: "switch",
-                      "aria-checked": x2.autoCheckEnabled ? "true" : "false",
-                      "aria-label": h2.autoCheckLabel,
-                      title: h2.autoCheckLabel,
+                      "aria-checked": x8.autoCheckEnabled ? "true" : "false",
+                      "aria-label": h8.autoCheckLabel,
+                      title: h8.autoCheckLabel,
                       onClick: () => {
-                        w2(!x2.autoCheckEnabled);
+                        w8(!x8.autoCheckEnabled);
                       }
                     })
                   ]
                 })
               ]
             }),
-            g2 ? n.jsx("div", {
+            g8 ? n.jsx("div", {
               style: {
                 borderRadius: "14px",
                 padding: "10px 12px",
                 fontSize: "12px",
                 lineHeight: "1.55",
-                ...C2
+                ...C8
               },
-              children: g2
+              children: g8
             }) : null,
             n.jsxs("div", {
               className: "cp-page-btn-row",
@@ -767,20 +734,20 @@ var cpGithubUpdateSection = () => {
                 n.jsx("button", {
                   type: "button",
                   className: "px-6 py-3 bg-brand-100 text-oncolor-100 rounded-xl hover:bg-brand-100/90 transition-all font-large disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2",
-                  onClick: N2,
-                  children: h2.downloadZip
+                  onClick: N8,
+                  children: h8.downloadZip
                 }),
                 n.jsx("button", {
                   type: "button",
                   className: "px-6 py-3 bg-bg-100 text-text-200 border border-border-300 rounded-xl hover:bg-bg-200 hover:text-text-100 transition-all font-large disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2",
-                  onClick: M2,
-                  children: h2.viewRelease
+                  onClick: M8,
+                  children: h8.viewRelease
                 }),
                 n.jsx("button", {
                   type: "button",
                   className: "px-6 py-3 bg-bg-100 text-text-200 border border-border-300 rounded-xl hover:bg-bg-200 hover:text-text-100 transition-all font-large disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2",
-                  onClick: k2,
-                  children: h2.checkNow
+                  onClick: k8,
+                  children: h8.checkNow
                 })
               ]
             })
@@ -791,22 +758,22 @@ var cpGithubUpdateSection = () => {
   });
 };
 var cpKeyboardShortcutCard = () => {
-  const [e2, a2] = s2.useState();
+  const [e8, a8] = s2.useState();
   s2.useEffect(() => {
-    const e3 = () => {
-      chrome.commands.getAll((e4) => {
-        const t3 = e4.find((e5) => e5.name === "toggle-side-panel");
-        a2(t3?.shortcut);
+    const e9 = () => {
+      chrome.commands.getAll((e10) => {
+        const t9 = e10.find((e11) => e11.name === "toggle-side-panel");
+        a8(t9?.shortcut);
       });
     };
-    e3();
-    const t2 = () => {
+    e9();
+    const t8 = () => {
       if (document.visibilityState === "visible") {
-        e3();
+        e9();
       }
     };
-    document.addEventListener("visibilitychange", t2);
-    return () => document.removeEventListener("visibilitychange", t2);
+    document.addEventListener("visibilitychange", t8);
+    return () => document.removeEventListener("visibilitychange", t8);
   }, []);
   return n.jsxs("div", {
     className: "bg-bg-100 border border-border-300 rounded-xl px-6 pt-6 pb-6 md:px-8 md:pt-8 md:pb-8",
@@ -840,13 +807,13 @@ var cpKeyboardShortcutCard = () => {
               }),
               n.jsx("div", {
                 className: "text-text-400 font-base-sm mt-1",
-                children: e2 ? n.jsx(t, {
+                children: e8 ? n.jsx(t, {
                   defaultMessage: "Current shortcut: {shortcut}",
                   id: "2x8xsy/VJk",
                   values: {
                     shortcut: n.jsx("kbd", {
                       className: "px-1.5 py-0.5 bg-bg-300 border border-border-300 rounded text-text-200 font-mono text-xs",
-                      children: e2
+                      children: e8
                     })
                   }
                 }) : n.jsx(t, {
@@ -878,42 +845,51 @@ var cpKeyboardShortcutCard = () => {
     ]
   });
 };
-var J = ({ subview: a2 }) => {
-  const i3 = a2 === "provider";
-  const o3 = a2 === "session";
-  const l2 = a2 === "prompt";
-  const d2 = a2 === "mcp";
-  const m2 = !i3 && !o3 && !l2 && !d2;
+
+// src/pages/options/options-subviews.tsx
+import { j as n2 } from "./index-BVS4T5_D.js";
+var __cpOptionsDebugLog2 = (e8, t8, a8) => {
+  try {
+    globalThis.__CP_OPTIONS_DEBUG__?.log(e8, t8, a8);
+  } catch {
+  }
+};
+var J = ({ subview: a8 }) => {
+  const i9 = a8 === "provider";
+  const o9 = a8 === "session";
+  const l8 = a8 === "prompt";
+  const d8 = a8 === "mcp";
+  const m8 = !i9 && !o9 && !l8 && !d8;
   const __cpOptionsProviderMountAnchorId = "cp-options-provider-anchor";
   const __cpOptionsSessionMountAnchorId = "cp-options-session-anchor";
   const __cpOptionsPromptMountAnchorId = "cp-options-prompt-anchor";
   const __cpOptionsMcpMountAnchorId = "cp-options-mcp-anchor";
   const __cpOptionsDebugMountAnchorId = "cp-options-debug-anchor";
-  return n.jsxs("div", {
+  return n2.jsxs("div", {
     className: "space-y-6",
     children: [
-      n.jsx("div", {
+      n2.jsx("div", {
         id: __cpOptionsProviderMountAnchorId,
-        hidden: !i3
+        hidden: !i9
       }),
-      n.jsx("div", {
+      n2.jsx("div", {
         id: __cpOptionsSessionMountAnchorId,
-        hidden: !o3
+        hidden: !o9
       }),
-      n.jsx("div", {
+      n2.jsx("div", {
         id: __cpOptionsPromptMountAnchorId,
-        hidden: !l2
+        hidden: !l8
       }),
-      n.jsx("div", {
+      n2.jsx("div", {
         id: __cpOptionsMcpMountAnchorId,
-        hidden: !d2
+        hidden: !d8
       }),
-      n.jsxs("div", {
+      n2.jsxs("div", {
         className: "space-y-6",
-        hidden: !m2,
+        hidden: !m8,
         children: [
-          n.jsx(cpGithubUpdateSection, {}),
-          n.jsx("div", {
+          n2.jsx(cpGithubUpdateSection, {}),
+          n2.jsx("div", {
             id: __cpOptionsDebugMountAnchorId,
             className: "space-y-6"
           })
@@ -922,467 +898,123 @@ var J = ({ subview: a2 }) => {
     ]
   });
 };
-var Q = ({ children: e2, className: t2, narrow: a2 }) => n.jsx("main", {
-  className: c(
+
+// src/pages/options/options-primitives.tsx
+import { r as s4, j as n3 } from "./index-BVS4T5_D.js";
+import {
+  V as c3,
+  P as p3,
+  X as u3
+} from "./useStorageState-hbwNMVUA.js";
+var __cpOptionsDebugLog3 = (e8, t8, a8) => {
+  try {
+    globalThis.__CP_OPTIONS_DEBUG__?.log(e8, t8, a8);
+  } catch {
+  }
+};
+var Q = ({ children: e8, className: t8, narrow: a8 }) => n3.jsx("main", {
+  className: c3(
     "mx-auto mt-4 w-full flex-1 px-4 md:pl-8 lg:mt-6",
-    a2 ? "max-w-4xl" : "max-w-7xl",
-    t2
+    a8 ? "max-w-4xl" : "max-w-7xl",
+    t8
   ),
-  children: e2
+  children: e8
 });
 var X = ({
-  children: e2,
-  className: t2,
-  contentClassName: a2,
-  sticky: s3,
-  fixed: r2,
-  mdTitle: i3,
-  large: o3,
-  narrow: l2
+  children: e8,
+  className: t8,
+  contentClassName: a8,
+  sticky: s9,
+  fixed: r8,
+  mdTitle: i9,
+  large: o9,
+  narrow: l8
 }) => {
-  const d2 = !e2 && !i3;
-  const m2 = o3;
-  return n.jsx("header", {
-    className: c(
+  const d8 = !e8 && !i9;
+  const m8 = o9;
+  return n3.jsx("header", {
+    className: c3(
       "flex w-full bg-bg-100",
-      s3 && "sticky top-0 z-header",
-      r2 && "fixed top-0 z-header",
+      s9 && "sticky top-0 z-header",
+      r8 && "fixed top-0 z-header",
       "h-12",
-      m2 && ["mx-auto md:h-24 md:items-end", l2 ? "max-w-4xl" : "max-w-7xl"],
-      t2
+      m8 && ["mx-auto md:h-24 md:items-end", l8 ? "max-w-4xl" : "max-w-7xl"],
+      t8
     ),
-    "aria-hidden": d2,
-    children: n.jsx("div", {
-      className: c(
+    "aria-hidden": d8,
+    children: n3.jsx("div", {
+      className: c3(
         "flex w-full items-center justify-between gap-4",
         "pl-11 lg:pl-8",
-        a2,
-        m2 ? "px-4 md:pl-8" : "pr-3"
+        a8,
+        m8 ? "px-4 md:pl-8" : "pr-3"
       ),
-      children: i3 ? n.jsxs(n.Fragment, {
+      children: i9 ? n3.jsxs(n3.Fragment, {
         children: [
-          n.jsx("h1", {
-            className: c(
+          n3.jsx("h1", {
+            className: c3(
               "text-text-200 flex items-center gap-2 max-md:hidden min-w-0",
               "font-heading",
-              m2 ? "text-2xl" : "text-lg"
+              m8 ? "text-2xl" : "text-lg"
             ),
-            children: n.jsx("span", {
+            children: n3.jsx("span", {
               className: "truncate",
-              children: i3
+              children: i9
             })
           }),
-          n.jsx("div", {}),
-          e2
+          n3.jsx("div", {}),
+          e8
         ]
-      }) : e2
+      }) : e8
     })
   });
 };
-var te = () => {
-  const a2 = e();
-  const [r2, i3] = s2.useState(() => ({
-    netloc: [],
-    domain_transition: []
-  }));
-  const [o3, l2] = s2.useState(true);
-  const [d2, c2] = m(T.NOTIFICATIONS_ENABLED, void 0);
-  const __cpOptionsPermissionManagerContract = globalThis.__CP_CONTRACT__?.permissionManager || {};
-  const __cpOptionsNotificationsEnabledStorageKey = T.NOTIFICATIONS_ENABLED;
-  const __cpOptionsAutoApproveAllPermissionRequestsStorageKey = __cpOptionsPermissionManagerContract.AUTO_APPROVE_ALL_REQUESTS_STORAGE_KEY || "autoApprovePermissionRequests";
-  const __cpOptionsLastPermissionModePreferenceStorageKey = __cpOptionsPermissionManagerContract.LAST_PERMISSION_MODE_PREFERENCE_STORAGE_KEY || "lastPermissionModePreference";
-  const [
-    __cpOptionsAutoApproveAllPermissionRequests,
-    __cpSetOptionsAutoApproveAllPermissionRequests
-  ] = m(__cpOptionsAutoApproveAllPermissionRequestsStorageKey, false);
-  const { analytics: p2 } = h();
-  const u2 = s2.useMemo(() => new F(() => false), []);
-  const x2 = s2.useCallback(async () => {
-    l2(true);
-    try {
-      await u2.loadPermissions();
-      const e2 = u2.getPermissionsByScope();
-      i3({
-        netloc: e2.netloc.filter((e3) => !e3.toolUseId),
-        domain_transition: e2.domain_transition.filter((e3) => !e3.toolUseId)
-      });
-    } catch (e2) {
-    } finally {
-      l2(false);
-    }
-  }, [u2]);
-  s2.useEffect(() => {
-    x2();
-  }, [x2]);
-  const f2 = async (e2) => {
-    await u2.revokePermission(e2);
-    x2();
-  };
-  const __cpHandleOptionsAutoApproveToggle = s2.useCallback(
-    async (e2) => {
-      await __cpSetOptionsAutoApproveAllPermissionRequests(e2);
-      await chrome.storage.local.set({
-        [__cpOptionsLastPermissionModePreferenceStorageKey]: e2 ? "skip_all_permission_checks" : "ask"
-      });
-      p2?.track?.("claude_chrome.settings.permission_auto_approve_toggled", {
-        enabled: e2
-      });
-    },
-    [
-      __cpSetOptionsAutoApproveAllPermissionRequests,
-      __cpOptionsLastPermissionModePreferenceStorageKey,
-      p2
-    ]
-  );
-  const g2 = (e2) => e2.scope.type === "domain_transition" ? `${e2.scope.fromDomain} → ${e2.scope.toDomain}` : e2.scope.netloc || a2.formatMessage({
-    defaultMessage: "Unknown domain",
-    id: "FMvJL9TokP"
-  });
-  return n.jsx("div", {
-    className: "permissions-tab",
-    children: n.jsxs("div", {
-      className: "space-y-6",
-      children: [
-        n.jsxs("div", {
-          className: "bg-bg-100 border border-border-300 rounded-xl px-6 pt-6 pb-6 md:px-8 md:pt-8 md:pb-8",
-          children: [
-            n.jsx("h3", {
-              className: "text-text-100 font-xl-bold",
-              children: n.jsx(t, {
-                defaultMessage: "Notifications",
-                id: "NAidKbB0vi"
-              })
-            }),
-            n.jsx("p", {
-              className: "text-text-300 font-base mt-2 mb-6",
-              children: n.jsx(t, {
-                defaultMessage: "Get notified when tasks complete or need your input",
-                id: "YxhKVgP/H4"
-              })
-            }),
-            n.jsxs("div", {
-              className: "flex items-center justify-between py-4",
-              children: [
-                n.jsxs("div", {
-                  className: "flex-1",
-                  children: [
-                    n.jsx("div", {
-                      className: "font-large text-text-100",
-                      children: n.jsx(t, {
-                        defaultMessage: "Task completion notifications",
-                        id: "u18BzaOjgu"
-                      })
-                    }),
-                    n.jsx("div", {
-                      className: "text-text-400 font-base-sm mt-1",
-                      children: d2 === "enabled" ? n.jsx(t, {
-                        defaultMessage: "You'll receive notifications when tasks finish",
-                        id: "fhFmwPnm6J"
-                      }) : d2 === "disabled" ? n.jsx(t, {
-                        defaultMessage: "Notifications are turned off",
-                        id: "GzejKCwLFI"
-                      }) : n.jsx(t, {
-                        defaultMessage: "You haven't set your notification preference yet",
-                        id: "Dh7mYgVZea"
-                      })
-                    })
-                  ]
-                }),
-                n.jsxs("label", {
-                  className: "relative inline-flex items-center cursor-pointer ml-4",
-                  children: [
-                    n.jsx("input", {
-                      type: "checkbox",
-                      className: "sr-only peer",
-                      checked: d2 === "enabled",
-                      onChange: (e2) => (async (e3) => {
-                        const t2 = e3 ? "enabled" : "disabled";
-                        await c2(t2);
-                      })(e2.target.checked)
-                    }),
-                    n.jsx("div", {
-                      className: "w-11 h-6 bg-bg-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-accent-100 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-accent-100"
-                    })
-                  ]
-                })
-              ]
-            })
-          ]
-        }),
-        n.jsxs("div", {
-          className: "bg-bg-100 border border-border-300 rounded-xl px-6 pt-6 pb-6 md:px-8 md:pt-8 md:pb-8",
-          children: [
-            n.jsx("h3", {
-              className: "text-text-100 font-xl-bold",
-              children: n.jsx(t, {
-                defaultMessage: "Permission settings",
-                id: "Ik6gCYf6Og"
-              })
-            }),
-            n.jsx("p", {
-              className: "text-text-300 font-base mt-2 mb-6",
-              children: n.jsx(t, {
-                defaultMessage: "Choose whether Claw should ask before future browser permission requests.",
-                id: "gJsw6oh4TA"
-              })
-            }),
-            n.jsxs("div", {
-              className: "flex items-center justify-between py-4",
-              children: [
-                n.jsxs("div", {
-                  className: "flex-1",
-                  children: [
-                    n.jsx("div", {
-                      className: "font-large text-text-100",
-                      children: n.jsx(t, {
-                        defaultMessage: "Automatically approve future permission requests",
-                        id: "lA0hYw8dJm"
-                      })
-                    }),
-                    n.jsx("div", {
-                      className: "text-text-400 font-base-sm mt-1",
-                      children: __cpOptionsAutoApproveAllPermissionRequests === true ? n.jsx(t, {
-                        defaultMessage: "Future browser permission requests will be approved automatically until you turn this off.",
-                        id: "PQK4NNXwVt"
-                      }) : n.jsx(t, {
-                        defaultMessage: "Claw will keep asking before it browses, clicks, types, or navigates on new sites.",
-                        id: "Rr4v7Xc1iT"
-                      })
-                    })
-                  ]
-                }),
-                n.jsxs("label", {
-                  className: "relative inline-flex items-center cursor-pointer ml-4",
-                  children: [
-                    n.jsx("input", {
-                      type: "checkbox",
-                      className: "sr-only peer",
-                      checked: __cpOptionsAutoApproveAllPermissionRequests === true,
-                      onChange: (e2) => __cpHandleOptionsAutoApproveToggle(
-                        e2.target.checked
-                      )
-                    }),
-                    n.jsx("div", {
-                      className: "w-11 h-6 bg-bg-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-accent-100 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-accent-100"
-                    })
-                  ]
-                })
-              ]
-            }),
-            n.jsx("div", {
-              className: "text-text-400 font-base-sm mt-1",
-              children: n.jsx(t, {
-                defaultMessage: "Turning this on also sets the default permission mode to skip permission checks. You can still revoke individual site permissions below.",
-                id: "BvsF9JQ8oT"
-              })
-            })
-          ]
-        }),
-        n.jsxs("div", {
-          className: "bg-bg-100 border border-border-300 rounded-xl px-6 pt-6 pb-2 md:px-8 md:pt-8 md:pb-3",
-          children: [
-            n.jsx("h3", {
-              className: "text-text-100 font-xl-bold",
-              children: n.jsx(t, {
-                defaultMessage: "Your approved sites",
-                id: "NFf/0A3zf+"
-              })
-            }),
-            n.jsx("p", {
-              className: "text-text-300 font-base mt-2 mb-6",
-              children: n.jsx(t, {
-                defaultMessage: "You have allowed Claw to take all actions (browse, click, type) on these sites.",
-                id: "7W74V502ms"
-              })
-            }),
-            o3 ? n.jsx("div", {
-              className: "text-text-400 font-base-sm pb-5",
-              children: n.jsx(t, {
-                defaultMessage: "Loading permissions...",
-                id: "481hO7jC9z"
-              })
-            }) : r2.netloc.length > 0 ? n.jsx(ae, {
-              permissions: r2.netloc,
-              onRevoke: f2,
-              formatScope: g2
-            }) : n.jsx("div", {
-              className: "text-text-400 font-base-sm pb-5",
-              children: n.jsx(t, {
-                defaultMessage: "No sites have been approved yet",
-                id: "B2ROp8L071"
-              })
-            })
-          ]
-        }),
-        !o3 && r2.domain_transition.length > 0 && n.jsxs("div", {
-          className: "bg-bg-100 border border-border-300 rounded-xl px-6 pt-6 pb-2 md:px-8 md:pt-8 md:pb-3",
-          children: [
-            n.jsx("h3", {
-              className: "text-text-100 font-xl-bold",
-              children: n.jsx(t, {
-                defaultMessage: "Domain Transitions",
-                id: "uYztQwXf/+"
-              })
-            }),
-            n.jsx("p", {
-              className: "text-text-300 font-base mt-2 mb-6",
-              children: n.jsx(t, {
-                defaultMessage: "Permissions for navigating between different domains.",
-                id: "fxDu88cBut"
-              })
-            }),
-            n.jsx(se, {
-              permissions: r2.domain_transition,
-              onRevoke: f2,
-              formatScope: g2
-            })
-          ]
-        }),
-        false
-      ]
-    })
-  });
-};
-var ae = ({ permissions: e2, onRevoke: a2, formatScope: s3 }) => n.jsx("div", {
-  children: e2.map(
-    (i3, o3) => n.jsxs(
-      r.Fragment,
-      {
-        children: [
-          n.jsxs("div", {
-            className: "py-4 flex items-center justify-between",
-            children: [
-              n.jsxs("div", {
-                className: "flex-1",
-                children: [
-                  n.jsx("div", {
-                    className: "font-large text-text-100",
-                    children: s3(i3)
-                  }),
-                  i3.lastUsed && n.jsx("div", {
-                    className: "text-xs text-text-400 mt-1",
-                    children: n.jsx(t, {
-                      defaultMessage: "Last used: {date}",
-                      id: "VbVJvDFrU4",
-                      values: {
-                        date: new Date(i3.lastUsed).toLocaleString()
-                      }
-                    })
-                  })
-                ]
-              }),
-              n.jsx("button", {
-                onClick: () => a2(i3.id),
-                className: "ml-4 px-4 py-2 text-danger-000 hover:bg-danger-000/10 rounded-lg transition-all font-base",
-                children: n.jsx(t, {
-                  defaultMessage: "Revoke",
-                  id: "tnRDuUFRQw"
-                })
-              })
-            ]
-          }),
-          o3 < e2.length - 1 && n.jsx("div", {
-            className: "border-b border-border-400"
-          })
-        ]
-      },
-      i3.id
-    )
-  )
-});
-var se = ({ permissions: e2, onRevoke: a2, formatScope: s3 }) => n.jsx("div", {
-  children: e2.map(
-    (i3, o3) => n.jsxs(
-      r.Fragment,
-      {
-        children: [
-          n.jsxs("div", {
-            className: "py-4 flex items-center justify-between",
-            children: [
-              n.jsxs("div", {
-                className: "flex-1",
-                children: [
-                  n.jsx("div", {
-                    className: "font-large text-text-100",
-                    children: s3(i3)
-                  }),
-                  i3.lastUsed && n.jsx("div", {
-                    className: "text-xs text-text-400 mt-1",
-                    children: n.jsx(t, {
-                      defaultMessage: "Last used: {date}",
-                      id: "VbVJvDFrU4",
-                      values: {
-                        date: new Date(i3.lastUsed).toLocaleString()
-                      }
-                    })
-                  })
-                ]
-              }),
-              n.jsx("button", {
-                onClick: () => a2(i3.id),
-                className: "ml-4 px-4 py-2 text-danger-000 hover:bg-danger-000/10 rounded-lg transition-all font-base",
-                children: n.jsx(t, {
-                  defaultMessage: "Revoke",
-                  id: "tnRDuUFRQw"
-                })
-              })
-            ]
-          }),
-          o3 < e2.length - 1 && n.jsx("div", {
-            className: "border-b border-border-400"
-          })
-        ]
-      },
-      i3.id
-    )
-  )
-});
-var ne = ({ children: e2, isActive: t2, onClick: a2 }) => n.jsx("button", {
-  onClick: a2,
-  className: c(
+var ne = ({ children: e8, isActive: t8, onClick: a8 }) => n3.jsx("button", {
+  onClick: a8,
+  className: c3(
     "block w-full text-left whitespace-nowrap transition-all ease-in-out active:scale-95 cursor-pointer",
     "font-base rounded-lg px-3 py-3",
-    t2 ? "bg-bg-300 font-medium text-text-000" : "text-text-200 hover:bg-bg-200 hover:text-text-100"
+    t8 ? "bg-bg-300 font-medium text-text-000" : "text-text-200 hover:bg-bg-200 hover:text-text-100"
   ),
-  children: e2
+  children: e8
 });
-function re({ toast: e2, onClose: t2 }) {
-  const [a2, r2] = s2.useState(false);
-  s2.useEffect(() => {
-    const e3 = setTimeout(() => {
-      i3();
+function re({ toast: e8, onClose: t8 }) {
+  const [a8, r8] = s4.useState(false);
+  s4.useEffect(() => {
+    const e9 = setTimeout(() => {
+      i9();
     }, 3e3);
-    return () => clearTimeout(e3);
-  }, [e2.id]);
-  const i3 = () => {
-    r2(true);
+    return () => clearTimeout(e9);
+  }, [e8.id]);
+  const i9 = () => {
+    r8(true);
     setTimeout(() => {
-      t2(e2.id);
+      t8(e8.id);
     }, 200);
   };
-  return n.jsxs("div", {
-    className: c(
+  return n3.jsxs("div", {
+    className: c3(
       "flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg",
       "bg-bg-000 border-[0.5px] border-border-300",
       "min-w-[300px] transition-all duration-200 ease-out",
-      a2 ? ["opacity-0 translate-x-full"] : ["animate-toast-slide-in", "opacity-100 translate-x-0"]
+      a8 ? ["opacity-0 translate-x-full"] : ["animate-toast-slide-in", "opacity-100 translate-x-0"]
     ),
     style: {
-      animation: a2 ? void 0 : "toast-slide-in 0.3s ease-out"
+      animation: a8 ? void 0 : "toast-slide-in 0.3s ease-out"
     },
     children: [
-      e2.type === "success" && n.jsx(p, {
+      e8.type === "success" && n3.jsx(p3, {
         size: 16,
         className: "text-accent-100 flex-shrink-0"
       }),
-      n.jsx("p", {
+      n3.jsx("p", {
         className: "text-text-200 font-base flex-1",
-        children: e2.message
+        children: e8.message
       }),
-      n.jsx("button", {
-        onClick: i3,
+      n3.jsx("button", {
+        onClick: i9,
         className: "p-1 hover:bg-bg-100 rounded transition-colors flex-shrink-0",
-        children: n.jsx(u, {
+        children: n3.jsx(u3, {
           size: 14,
           className: "text-text-300"
         })
@@ -1391,70 +1023,478 @@ function re({ toast: e2, onClose: t2 }) {
   });
 }
 function ie() {
-  const [e2, t2] = s2.useState([]);
-  const a2 = (e3, a3 = "success") => {
-    const s3 = Date.now().toString();
-    t2((t3) => [
-      ...t3,
+  const [e8, t8] = s4.useState([]);
+  const a8 = (e9, a9 = "success") => {
+    const s9 = Date.now().toString();
+    t8((t9) => [
+      ...t9,
       {
-        id: s3,
-        message: e3,
-        type: a3
+        id: s9,
+        message: e9,
+        type: a9
       }
     ]);
   };
-  const r2 = (e3) => {
-    t2((t3) => t3.filter((t4) => t4.id !== e3));
+  const r8 = (e9) => {
+    t8((t9) => t9.filter((t10) => t10.id !== e9));
   };
-  s2.useEffect(() => {
-    window.showToast = a2;
+  s4.useEffect(() => {
+    window.showToast = a8;
     return () => {
       delete window.showToast;
     };
   }, []);
-  if (e2.length === 0) {
+  if (e8.length === 0) {
     return null;
   } else {
-    return n.jsx("div", {
+    return n3.jsx("div", {
       className: "fixed top-4 right-4 z-50 flex flex-col gap-2",
-      children: e2.map(
-        (e3) => n.jsx(
+      children: e8.map(
+        (e9) => n3.jsx(
           re,
           {
-            toast: e3,
-            onClose: r2
+            toast: e9,
+            onClose: r8
           },
-          e3.id
+          e9.id
         )
       )
     });
   }
 }
+
+// src/pages/options/options-general-section.tsx
+import { u as e4, M as t4 } from "./index-5uYI7rOK.js";
+import { r as s5, j as n4, R as r4 } from "./index-BVS4T5_D.js";
+import {
+  ao as m4,
+  aa as h4
+} from "./useStorageState-hbwNMVUA.js";
+import {
+  S as T4,
+  m as F4
+} from "./PermissionManager-9s959502.js";
+var __cpOptionsDebugLog4 = (e8, t8, a8) => {
+  try {
+    globalThis.__CP_OPTIONS_DEBUG__?.log(e8, t8, a8);
+  } catch {
+  }
+};
+var te = () => {
+  const a8 = e4();
+  const [r8, i9] = s5.useState(() => ({
+    netloc: [],
+    domain_transition: []
+  }));
+  const [o9, l8] = s5.useState(true);
+  const [d8, c8] = m4(T4.NOTIFICATIONS_ENABLED, void 0);
+  const __cpOptionsPermissionManagerContract = globalThis.__CP_CONTRACT__?.permissionManager || {};
+  const __cpOptionsNotificationsEnabledStorageKey = T4.NOTIFICATIONS_ENABLED;
+  const __cpOptionsAutoApproveAllPermissionRequestsStorageKey = __cpOptionsPermissionManagerContract.AUTO_APPROVE_ALL_REQUESTS_STORAGE_KEY || "autoApprovePermissionRequests";
+  const __cpOptionsLastPermissionModePreferenceStorageKey = __cpOptionsPermissionManagerContract.LAST_PERMISSION_MODE_PREFERENCE_STORAGE_KEY || "lastPermissionModePreference";
+  const [
+    __cpOptionsAutoApproveAllPermissionRequests,
+    __cpSetOptionsAutoApproveAllPermissionRequests
+  ] = m4(__cpOptionsAutoApproveAllPermissionRequestsStorageKey, false);
+  const { analytics: p8 } = h4();
+  const u8 = s5.useMemo(() => new F4(() => false), []);
+  const x8 = s5.useCallback(async () => {
+    l8(true);
+    try {
+      await u8.loadPermissions();
+      const e8 = u8.getPermissionsByScope();
+      i9({
+        netloc: e8.netloc.filter((e9) => !e9.toolUseId),
+        domain_transition: e8.domain_transition.filter((e9) => !e9.toolUseId)
+      });
+    } catch (e8) {
+    } finally {
+      l8(false);
+    }
+  }, [u8]);
+  s5.useEffect(() => {
+    x8();
+  }, [x8]);
+  const f8 = async (e8) => {
+    await u8.revokePermission(e8);
+    x8();
+  };
+  const __cpHandleOptionsAutoApproveToggle = s5.useCallback(
+    async (e8) => {
+      await __cpSetOptionsAutoApproveAllPermissionRequests(e8);
+      await chrome.storage.local.set({
+        [__cpOptionsLastPermissionModePreferenceStorageKey]: e8 ? "skip_all_permission_checks" : "ask"
+      });
+      p8?.track?.("claude_chrome.settings.permission_auto_approve_toggled", {
+        enabled: e8
+      });
+    },
+    [
+      __cpSetOptionsAutoApproveAllPermissionRequests,
+      __cpOptionsLastPermissionModePreferenceStorageKey,
+      p8
+    ]
+  );
+  const g8 = (e8) => e8.scope.type === "domain_transition" ? `${e8.scope.fromDomain} → ${e8.scope.toDomain}` : e8.scope.netloc || a8.formatMessage({
+    defaultMessage: "Unknown domain",
+    id: "FMvJL9TokP"
+  });
+  return n4.jsx("div", {
+    className: "permissions-tab",
+    children: n4.jsxs("div", {
+      className: "space-y-6",
+      children: [
+        n4.jsxs("div", {
+          className: "bg-bg-100 border border-border-300 rounded-xl px-6 pt-6 pb-6 md:px-8 md:pt-8 md:pb-8",
+          children: [
+            n4.jsx("h3", {
+              className: "text-text-100 font-xl-bold",
+              children: n4.jsx(t4, {
+                defaultMessage: "Notifications",
+                id: "NAidKbB0vi"
+              })
+            }),
+            n4.jsx("p", {
+              className: "text-text-300 font-base mt-2 mb-6",
+              children: n4.jsx(t4, {
+                defaultMessage: "Get notified when tasks complete or need your input",
+                id: "YxhKVgP/H4"
+              })
+            }),
+            n4.jsxs("div", {
+              className: "flex items-center justify-between py-4",
+              children: [
+                n4.jsxs("div", {
+                  className: "flex-1",
+                  children: [
+                    n4.jsx("div", {
+                      className: "font-large text-text-100",
+                      children: n4.jsx(t4, {
+                        defaultMessage: "Task completion notifications",
+                        id: "u18BzaOjgu"
+                      })
+                    }),
+                    n4.jsx("div", {
+                      className: "text-text-400 font-base-sm mt-1",
+                      children: d8 === "enabled" ? n4.jsx(t4, {
+                        defaultMessage: "You'll receive notifications when tasks finish",
+                        id: "fhFmwPnm6J"
+                      }) : d8 === "disabled" ? n4.jsx(t4, {
+                        defaultMessage: "Notifications are turned off",
+                        id: "GzejKCwLFI"
+                      }) : n4.jsx(t4, {
+                        defaultMessage: "You haven't set your notification preference yet",
+                        id: "Dh7mYgVZea"
+                      })
+                    })
+                  ]
+                }),
+                n4.jsxs("label", {
+                  className: "relative inline-flex items-center cursor-pointer ml-4",
+                  children: [
+                    n4.jsx("input", {
+                      type: "checkbox",
+                      className: "sr-only peer",
+                      checked: d8 === "enabled",
+                      onChange: (e8) => (async (e9) => {
+                        const t8 = e9 ? "enabled" : "disabled";
+                        await c8(t8);
+                      })(e8.target.checked)
+                    }),
+                    n4.jsx("div", {
+                      className: "w-11 h-6 bg-bg-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-accent-100 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-accent-100"
+                    })
+                  ]
+                })
+              ]
+            })
+          ]
+        }),
+        n4.jsxs("div", {
+          className: "bg-bg-100 border border-border-300 rounded-xl px-6 pt-6 pb-6 md:px-8 md:pt-8 md:pb-8",
+          children: [
+            n4.jsx("h3", {
+              className: "text-text-100 font-xl-bold",
+              children: n4.jsx(t4, {
+                defaultMessage: "Permission settings",
+                id: "Ik6gCYf6Og"
+              })
+            }),
+            n4.jsx("p", {
+              className: "text-text-300 font-base mt-2 mb-6",
+              children: n4.jsx(t4, {
+                defaultMessage: "Choose whether Claw should ask before future browser permission requests.",
+                id: "gJsw6oh4TA"
+              })
+            }),
+            n4.jsxs("div", {
+              className: "flex items-center justify-between py-4",
+              children: [
+                n4.jsxs("div", {
+                  className: "flex-1",
+                  children: [
+                    n4.jsx("div", {
+                      className: "font-large text-text-100",
+                      children: n4.jsx(t4, {
+                        defaultMessage: "Automatically approve future permission requests",
+                        id: "lA0hYw8dJm"
+                      })
+                    }),
+                    n4.jsx("div", {
+                      className: "text-text-400 font-base-sm mt-1",
+                      children: __cpOptionsAutoApproveAllPermissionRequests === true ? n4.jsx(t4, {
+                        defaultMessage: "Future browser permission requests will be approved automatically until you turn this off.",
+                        id: "PQK4NNXwVt"
+                      }) : n4.jsx(t4, {
+                        defaultMessage: "Claw will keep asking before it browses, clicks, types, or navigates on new sites.",
+                        id: "Rr4v7Xc1iT"
+                      })
+                    })
+                  ]
+                }),
+                n4.jsxs("label", {
+                  className: "relative inline-flex items-center cursor-pointer ml-4",
+                  children: [
+                    n4.jsx("input", {
+                      type: "checkbox",
+                      className: "sr-only peer",
+                      checked: __cpOptionsAutoApproveAllPermissionRequests === true,
+                      onChange: (e8) => __cpHandleOptionsAutoApproveToggle(
+                        e8.target.checked
+                      )
+                    }),
+                    n4.jsx("div", {
+                      className: "w-11 h-6 bg-bg-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-accent-100 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-accent-100"
+                    })
+                  ]
+                })
+              ]
+            }),
+            n4.jsx("div", {
+              className: "text-text-400 font-base-sm mt-1",
+              children: n4.jsx(t4, {
+                defaultMessage: "Turning this on also sets the default permission mode to skip permission checks. You can still revoke individual site permissions below.",
+                id: "BvsF9JQ8oT"
+              })
+            })
+          ]
+        }),
+        n4.jsxs("div", {
+          className: "bg-bg-100 border border-border-300 rounded-xl px-6 pt-6 pb-2 md:px-8 md:pt-8 md:pb-3",
+          children: [
+            n4.jsx("h3", {
+              className: "text-text-100 font-xl-bold",
+              children: n4.jsx(t4, {
+                defaultMessage: "Your approved sites",
+                id: "NFf/0A3zf+"
+              })
+            }),
+            n4.jsx("p", {
+              className: "text-text-300 font-base mt-2 mb-6",
+              children: n4.jsx(t4, {
+                defaultMessage: "You have allowed Claw to take all actions (browse, click, type) on these sites.",
+                id: "7W74V502ms"
+              })
+            }),
+            o9 ? n4.jsx("div", {
+              className: "text-text-400 font-base-sm pb-5",
+              children: n4.jsx(t4, {
+                defaultMessage: "Loading permissions...",
+                id: "481hO7jC9z"
+              })
+            }) : r8.netloc.length > 0 ? n4.jsx(ae, {
+              permissions: r8.netloc,
+              onRevoke: f8,
+              formatScope: g8
+            }) : n4.jsx("div", {
+              className: "text-text-400 font-base-sm pb-5",
+              children: n4.jsx(t4, {
+                defaultMessage: "No sites have been approved yet",
+                id: "B2ROp8L071"
+              })
+            })
+          ]
+        }),
+        !o9 && r8.domain_transition.length > 0 && n4.jsxs("div", {
+          className: "bg-bg-100 border border-border-300 rounded-xl px-6 pt-6 pb-2 md:px-8 md:pt-8 md:pb-3",
+          children: [
+            n4.jsx("h3", {
+              className: "text-text-100 font-xl-bold",
+              children: n4.jsx(t4, {
+                defaultMessage: "Domain Transitions",
+                id: "uYztQwXf/+"
+              })
+            }),
+            n4.jsx("p", {
+              className: "text-text-300 font-base mt-2 mb-6",
+              children: n4.jsx(t4, {
+                defaultMessage: "Permissions for navigating between different domains.",
+                id: "fxDu88cBut"
+              })
+            }),
+            n4.jsx(se, {
+              permissions: r8.domain_transition,
+              onRevoke: f8,
+              formatScope: g8
+            })
+          ]
+        }),
+        false
+      ]
+    })
+  });
+};
+var ae = ({ permissions: e8, onRevoke: a8, formatScope: s9 }) => n4.jsx("div", {
+  children: e8.map(
+    (i9, o9) => n4.jsxs(
+      r4.Fragment,
+      {
+        children: [
+          n4.jsxs("div", {
+            className: "py-4 flex items-center justify-between",
+            children: [
+              n4.jsxs("div", {
+                className: "flex-1",
+                children: [
+                  n4.jsx("div", {
+                    className: "font-large text-text-100",
+                    children: s9(i9)
+                  }),
+                  i9.lastUsed && n4.jsx("div", {
+                    className: "text-xs text-text-400 mt-1",
+                    children: n4.jsx(t4, {
+                      defaultMessage: "Last used: {date}",
+                      id: "VbVJvDFrU4",
+                      values: {
+                        date: new Date(i9.lastUsed).toLocaleString()
+                      }
+                    })
+                  })
+                ]
+              }),
+              n4.jsx("button", {
+                onClick: () => a8(i9.id),
+                className: "ml-4 px-4 py-2 text-danger-000 hover:bg-danger-000/10 rounded-lg transition-all font-base",
+                children: n4.jsx(t4, {
+                  defaultMessage: "Revoke",
+                  id: "tnRDuUFRQw"
+                })
+              })
+            ]
+          }),
+          o9 < e8.length - 1 && n4.jsx("div", {
+            className: "border-b border-border-400"
+          })
+        ]
+      },
+      i9.id
+    )
+  )
+});
+var se = ({ permissions: e8, onRevoke: a8, formatScope: s9 }) => n4.jsx("div", {
+  children: e8.map(
+    (i9, o9) => n4.jsxs(
+      r4.Fragment,
+      {
+        children: [
+          n4.jsxs("div", {
+            className: "py-4 flex items-center justify-between",
+            children: [
+              n4.jsxs("div", {
+                className: "flex-1",
+                children: [
+                  n4.jsx("div", {
+                    className: "font-large text-text-100",
+                    children: s9(i9)
+                  }),
+                  i9.lastUsed && n4.jsx("div", {
+                    className: "text-xs text-text-400 mt-1",
+                    children: n4.jsx(t4, {
+                      defaultMessage: "Last used: {date}",
+                      id: "VbVJvDFrU4",
+                      values: {
+                        date: new Date(i9.lastUsed).toLocaleString()
+                      }
+                    })
+                  })
+                ]
+              }),
+              n4.jsx("button", {
+                onClick: () => a8(i9.id),
+                className: "ml-4 px-4 py-2 text-danger-000 hover:bg-danger-000/10 rounded-lg transition-all font-base",
+                children: n4.jsx(t4, {
+                  defaultMessage: "Revoke",
+                  id: "tnRDuUFRQw"
+                })
+              })
+            ]
+          }),
+          o9 < e8.length - 1 && n4.jsx("div", {
+            className: "border-b border-border-400"
+          })
+        ]
+      },
+      i9.id
+    )
+  )
+});
+
+// src/pages/options/options-prompts-section.tsx
+import { u as e5, M as t5 } from "./index-5uYI7rOK.js";
+import { r as s6, j as n5 } from "./index-BVS4T5_D.js";
+import {
+  B as x5,
+  aj as f5,
+  Z as g5,
+  _ as b5,
+  E as y5,
+  a8 as v5,
+  ac as j5,
+  ab as w5,
+  K as k5,
+  ad as M5,
+  ae as N5,
+  af as C5,
+  ag as A5,
+  N as S5
+} from "./useStorageState-hbwNMVUA.js";
+import {
+  S as T5,
+  c as Z5,
+  g as O5,
+  r as I5
+} from "./PermissionManager-9s959502.js";
+var __cpOptionsDebugLog5 = (e8, t8, a8) => {
+  try {
+    globalThis.__CP_OPTIONS_DEBUG__?.log(e8, t8, a8);
+  } catch {
+  }
+};
 function oe({
-  showAddForm: a2,
-  setShowAddForm: r2,
-  editingPrompt: i3,
-  setEditingPrompt: o3,
-  isInModal: l2 = false,
-  initialTab: d2 = "my-shortcuts"
+  showAddForm: a8,
+  setShowAddForm: r8,
+  editingPrompt: i9,
+  setEditingPrompt: o9,
+  isInModal: l8 = false,
+  initialTab: d8 = "my-shortcuts"
 } = {}) {
-  const c2 = e();
+  const c8 = e5();
   const __cpOptionsShortcutsHashParamTabKey = "tab";
   const __cpOptionsShortcutsTabTokenBrowse = "browse";
   const __cpOptionsShortcutsTabTokenMyShortcuts = "my-shortcuts";
-  const __cpOptionsSavedPromptsApi = Z;
-  const [m2, h2] = s2.useState([]);
-  const [p2, u2] = s2.useState(null);
-  const [g2, b2] = s2.useState(false);
-  const [y2, v2] = s2.useState(
+  const __cpOptionsSavedPromptsApi = Z5;
+  const [m8, h8] = s6.useState([]);
+  const [p8, u8] = s6.useState(null);
+  const [g8, b8] = s6.useState(false);
+  const [y8, v8] = s6.useState(
     (() => {
-      if (l2 || d2 !== "my-shortcuts") {
-        return d2;
+      if (l8 || d8 !== "my-shortcuts") {
+        return d8;
       }
-      const e2 = window.location.hash;
-      const t2 = e2.indexOf("?");
-      if (t2 !== -1) {
-        if (new URLSearchParams(e2.substring(t2)).get(
+      const e8 = window.location.hash;
+      const t8 = e8.indexOf("?");
+      if (t8 !== -1) {
+        if (new URLSearchParams(e8.substring(t8)).get(
           __cpOptionsShortcutsHashParamTabKey
         ) === __cpOptionsShortcutsTabTokenBrowse) {
           return __cpOptionsShortcutsTabTokenBrowse;
@@ -1465,34 +1505,34 @@ function oe({
       return __cpOptionsShortcutsTabTokenMyShortcuts;
     })()
   );
-  const j2 = i3 !== void 0 ? i3 : p2;
-  const w2 = o3 || u2;
-  const k2 = a2 !== void 0 ? a2 : g2;
-  const M2 = r2 || b2;
-  const { showToast: N2 } = {
-    showToast: (e2, t2 = "success") => {
-      const a3 = window;
-      if (a3.showToast) {
-        a3.showToast(e2, t2);
+  const j8 = i9 !== void 0 ? i9 : p8;
+  const w8 = o9 || u8;
+  const k8 = a8 !== void 0 ? a8 : g8;
+  const M8 = r8 || b8;
+  const { showToast: N8 } = {
+    showToast: (e8, t8 = "success") => {
+      const a9 = window;
+      if (a9.showToast) {
+        a9.showToast(e8, t8);
       }
     }
   };
-  const C2 = async () => {
-    const e2 = await Z.getAllPrompts();
-    h2(e2.sort((e3, t2) => t2.createdAt - e3.createdAt));
+  const C8 = async () => {
+    const e8 = await Z5.getAllPrompts();
+    h8(e8.sort((e9, t8) => t8.createdAt - e9.createdAt));
   };
-  const A2 = m2.filter((e2) => e2.repeatType && e2.repeatType !== "none");
-  const S2 = m2.filter((e2) => !e2.repeatType || e2.repeatType === "none");
-  const E2 = (e2) => {
-    if (!e2.repeatType || e2.repeatType === "none") {
+  const A8 = m8.filter((e8) => e8.repeatType && e8.repeatType !== "none");
+  const S8 = m8.filter((e8) => !e8.repeatType || e8.repeatType === "none");
+  const E8 = (e8) => {
+    if (!e8.repeatType || e8.repeatType === "none") {
       return "";
     }
-    const t2 = e2.specificTime ? (/* @__PURE__ */ new Date(`2000-01-01T${e2.specificTime}`)).toLocaleTimeString("en-US", {
+    const t8 = e8.specificTime ? (/* @__PURE__ */ new Date(`2000-01-01T${e8.specificTime}`)).toLocaleTimeString("en-US", {
       hour: "numeric",
       minute: "2-digit",
       hour12: true
     }) : "";
-    const a3 = [
+    const a9 = [
       "Sunday",
       "Monday",
       "Tuesday",
@@ -1501,7 +1541,7 @@ function oe({
       "Friday",
       "Saturday"
     ];
-    const s3 = [
+    const s9 = [
       "Jan",
       "Feb",
       "Mar",
@@ -1515,220 +1555,220 @@ function oe({
       "Nov",
       "Dec"
     ];
-    const n2 = t2 ? ` at ${t2}` : "";
-    switch (e2.repeatType) {
+    const n8 = t8 ? ` at ${t8}` : "";
+    switch (e8.repeatType) {
       case "once":
-        if (e2.specificDate) {
-          const [t3, a4, r3] = e2.specificDate.split("-").map(Number);
-          return `${s3[a4 - 1]} ${r3}, ${t3}${n2}`;
+        if (e8.specificDate) {
+          const [t9, a10, r9] = e8.specificDate.split("-").map(Number);
+          return `${s9[a10 - 1]} ${r9}, ${t9}${n8}`;
         }
-        return `Once${n2}`;
+        return `Once${n8}`;
       case "daily":
-        return `Daily${n2}`;
+        return `Daily${n8}`;
       case "weekly":
-        return `Weekly on ${a3[e2.dayOfWeek || 0]}${n2}`;
+        return `Weekly on ${a9[e8.dayOfWeek || 0]}${n8}`;
       case "monthly":
-        return `Monthly on day ${e2.dayOfMonth || 1}${n2}`;
+        return `Monthly on day ${e8.dayOfMonth || 1}${n8}`;
       case "annually":
-        if (e2.monthAndDay) {
-          const [t3, a4] = e2.monthAndDay.split("-").map(Number);
-          return `Annually on ${s3[t3 - 1]} ${a4}${n2}`;
+        if (e8.monthAndDay) {
+          const [t9, a10] = e8.monthAndDay.split("-").map(Number);
+          return `Annually on ${s9[t9 - 1]} ${a10}${n8}`;
         }
-        return `Annually${n2}`;
+        return `Annually${n8}`;
       default:
         return "";
     }
   };
-  s2.useEffect(() => {
+  s6.useEffect(() => {
     const __cpOptionsPermissionManagerContract = globalThis.__CP_CONTRACT__?.permissionManager || {};
-    const __cpOptionsPendingScheduledTaskStorageKey = __cpOptionsPermissionManagerContract.PENDING_SCHEDULED_TASK_STORAGE_KEY || T.PENDING_SCHEDULED_TASK;
-    C2();
+    const __cpOptionsPendingScheduledTaskStorageKey = __cpOptionsPermissionManagerContract.PENDING_SCHEDULED_TASK_STORAGE_KEY || T5.PENDING_SCHEDULED_TASK;
+    C8();
     (async () => {
-      const e2 = await O(__cpOptionsPendingScheduledTaskStorageKey);
-      if (e2) {
-        const t2 = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
-        const a3 = e2.specificDate;
-        w2({
-          ...e2,
-          command: e2.command || "",
-          prompt: e2.prompt || "",
-          createdAt: e2.createdAt || Date.now(),
-          usageCount: e2.usageCount || 0,
-          specificDate: a3 && a3 >= t2 ? a3 : void 0
+      const e8 = await O5(__cpOptionsPendingScheduledTaskStorageKey);
+      if (e8) {
+        const t8 = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
+        const a9 = e8.specificDate;
+        w8({
+          ...e8,
+          command: e8.command || "",
+          prompt: e8.prompt || "",
+          createdAt: e8.createdAt || Date.now(),
+          usageCount: e8.usageCount || 0,
+          specificDate: a9 && a9 >= t8 ? a9 : void 0
         });
-        M2(true);
-        await I(__cpOptionsPendingScheduledTaskStorageKey);
+        M8(true);
+        await I5(__cpOptionsPendingScheduledTaskStorageKey);
       }
     })();
-  }, [w2, M2]);
-  const D2 = async (e2) => {
+  }, [w8, M8]);
+  const D8 = async (e8) => {
     if (confirm(
-      c2.formatMessage({
+      c8.formatMessage({
         defaultMessage: "Are you sure you want to delete this prompt?",
         id: "eJFbw2HgHp"
       })
     )) {
-      await Z.deletePrompt(e2);
-      if (j2?.id === e2) {
-        w2(null);
-        M2(false);
+      await Z5.deletePrompt(e8);
+      if (j8?.id === e8) {
+        w8(null);
+        M8(false);
       }
-      C2();
-      N2(
-        c2.formatMessage({
+      C8();
+      N8(
+        c8.formatMessage({
           defaultMessage: "Shortcut deleted",
           id: "RRFjL3H23m"
         })
       );
     }
   };
-  return n.jsxs(n.Fragment, {
+  return n5.jsxs(n5.Fragment, {
     children: [
-      n.jsx(ie, {}),
-      n.jsxs("div", {
+      n5.jsx(ie, {}),
+      n5.jsxs("div", {
         className: "space-y-6",
         children: [
-          !l2 && n.jsx(cpKeyboardShortcutCard, {}),
-          n.jsxs("div", {
-            className: l2 ? "px-6 pt-6 pb-6" : "bg-bg-100 border-[0.5px] border-border-300 rounded-xl px-6 pt-6 pb-6 md:px-8 md:pt-8 md:pb-8",
+          !l8 && n5.jsx(cpKeyboardShortcutCard, {}),
+          n5.jsxs("div", {
+            className: l8 ? "px-6 pt-6 pb-6" : "bg-bg-100 border-[0.5px] border-border-300 rounded-xl px-6 pt-6 pb-6 md:px-8 md:pt-8 md:pb-8",
             children: [
-              !l2 && n.jsxs("div", {
+              !l8 && n5.jsxs("div", {
                 className: "flex items-start justify-between mb-2",
                 children: [
-                  n.jsxs("div", {
+                  n5.jsxs("div", {
                     children: [
-                      n.jsx("h3", {
+                      n5.jsx("h3", {
                         className: "text-text-100 font-xl-bold",
-                        children: n.jsx(t, {
+                        children: n5.jsx(t5, {
                           defaultMessage: "Shortcuts",
                           id: "7FAwwkYilD"
                         })
                       }),
-                      n.jsx("p", {
+                      n5.jsx("p", {
                         className: "text-text-300 font-base mt-1",
-                        children: n.jsx(t, {
+                        children: n5.jsx(t5, {
                           defaultMessage: "Type / in the chat to use shortcuts or run them on schedule",
                           id: "YEk9i6AJuT"
                         })
                       })
                     ]
                   }),
-                  n.jsx(x, {
+                  n5.jsx(x5, {
                     onClick: () => {
-                      w2(null);
-                      M2(true);
+                      w8(null);
+                      M8(true);
                     },
-                    prepend: n.jsx(Y, {
+                    prepend: n5.jsx(Y, {
                       size: 16
                     }),
                     size: "sm",
                     className: "ml-2",
-                    children: n.jsx(t, {
+                    children: n5.jsx(t5, {
                       defaultMessage: "Create shortcut",
                       id: "AzO4h7b149"
                     })
                   })
                 ]
               }),
-              l2 && n.jsx("p", {
+              l8 && n5.jsx("p", {
                 className: "text-text-300 font-base mb-6",
-                children: n.jsx(t, {
+                children: n5.jsx(t5, {
                   defaultMessage: "Type / to use shortcuts or run them on a schedule",
                   id: "lQnSmhAWv8"
                 })
               }),
               false,
-              n.jsxs("div", {
+              n5.jsxs("div", {
                 className: "space-y-8 mt-6",
                 children: [
-                  A2.length > 0 && n.jsxs("div", {
+                  A8.length > 0 && n5.jsxs("div", {
                     children: [
-                      n.jsxs("div", {
+                      n5.jsxs("div", {
                         className: "flex items-center gap-2 mb-4",
                         children: [
-                          n.jsx(f, {
+                          n5.jsx(f5, {
                             size: 16,
                             className: "text-text-300"
                           }),
-                          n.jsx("h4", {
+                          n5.jsx("h4", {
                             className: "text-text-200 font-base-bold",
-                            children: n.jsx(t, {
+                            children: n5.jsx(t5, {
                               defaultMessage: "Scheduled",
                               id: "cXAlMRerxW"
                             })
                           })
                         ]
                       }),
-                      n.jsx("div", {
+                      n5.jsx("div", {
                         className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4",
-                        children: A2.map(
-                          (e2) => n.jsx(
+                        children: A8.map(
+                          (e8) => n5.jsx(
                             le,
                             {
-                              prompt: e2,
-                              scheduleText: E2(e2),
+                              prompt: e8,
+                              scheduleText: E8(e8),
                               onEdit: () => {
-                                w2(e2);
-                                M2(true);
+                                w8(e8);
+                                M8(true);
                               },
-                              onDelete: () => D2(e2.id)
+                              onDelete: () => D8(e8.id)
                             },
-                            e2.id
+                            e8.id
                           )
                         )
                       })
                     ]
                   }),
-                  S2.length > 0 && n.jsxs("div", {
+                  S8.length > 0 && n5.jsxs("div", {
                     children: [
-                      A2.length > 0 && n.jsxs("div", {
+                      A8.length > 0 && n5.jsxs("div", {
                         className: "flex items-center gap-2 mb-4",
                         children: [
-                          n.jsx(W, {
+                          n5.jsx(W, {
                             size: 18,
                             weight: "light",
                             className: "text-text-300"
                           }),
-                          n.jsx("h4", {
+                          n5.jsx("h4", {
                             className: "text-text-200 font-base-bold",
-                            children: n.jsx(t, {
+                            children: n5.jsx(t5, {
                               defaultMessage: "Other",
                               id: "/VnDMl81rh"
                             })
                           })
                         ]
                       }),
-                      n.jsx("div", {
+                      n5.jsx("div", {
                         className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4",
-                        children: S2.map(
-                          (e2) => n.jsx(
+                        children: S8.map(
+                          (e8) => n5.jsx(
                             le,
                             {
-                              prompt: e2,
+                              prompt: e8,
                               onEdit: () => {
-                                w2(e2);
-                                M2(true);
+                                w8(e8);
+                                M8(true);
                               },
-                              onDelete: () => D2(e2.id)
+                              onDelete: () => D8(e8.id)
                             },
-                            e2.id
+                            e8.id
                           )
                         )
                       })
                     ]
                   }),
-                  m2.length === 0 && n.jsxs("div", {
+                  m8.length === 0 && n5.jsxs("div", {
                     className: "bg-bg-200 rounded-xl p-12 text-center",
                     children: [
-                      n.jsxs("picture", {
+                      n5.jsxs("picture", {
                         children: [
-                          n.jsx("source", {
+                          n5.jsx("source", {
                             srcSet: "data:image/svg+xml,%3csvg%20width='80'%20height='69'%20viewBox='0%200%2080%2069'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cg%20filter='url(%23filter0_d_5136_3558)'%3e%3cpath%20d='M5%2019C5%2013.3995%205%2010.5992%206.08993%208.46009C7.04867%206.57847%208.57847%205.04867%2010.4601%204.08993C12.5992%203%2015.3995%203%2021%203H59.0648C64.6654%203%2067.4656%203%2069.6047%204.08993C71.4864%205.04867%2073.0162%206.57847%2073.9749%208.46009C75.0648%2010.5992%2075.0648%2013.3995%2075.0648%2019V46C75.0648%2051.6005%2075.0648%2054.4008%2073.9749%2056.5399C73.0162%2058.4215%2071.4864%2059.9513%2069.6047%2060.9101C67.4656%2062%2064.6654%2062%2059.0648%2062H21C15.3995%2062%2012.5992%2062%2010.4601%2060.9101C8.57847%2059.9513%207.04867%2058.4215%206.08993%2056.5399C5%2054.4008%205%2051.6005%205%2046V19Z'%20fill='%2330302E'%20shape-rendering='crispEdges'/%3e%3cpath%20d='M59.0645%202.75C61.8606%202.75%2063.9733%202.74945%2065.6533%202.88672C67.3361%203.02421%2068.6072%203.30141%2069.7178%203.86719C71.6464%204.84987%2073.2146%206.41806%2074.1973%208.34668C74.7632%209.45736%2075.0402%2010.7291%2075.1777%2012.4121C75.315%2014.0921%2075.3145%2016.2041%2075.3145%2019V46C75.3145%2048.7959%2075.315%2050.9079%2075.1777%2052.5879C75.0402%2054.2709%2074.7632%2055.5426%2074.1973%2056.6533C73.2146%2058.5819%2071.6464%2060.1501%2069.7178%2061.1328C68.6072%2061.6986%2067.3361%2061.9758%2065.6533%2062.1133C63.9733%2062.2505%2061.8606%2062.25%2059.0645%2062.25H21C18.2041%2062.25%2016.0921%2062.2505%2014.4121%2062.1133C12.7292%2061.9758%2011.4573%2061.6987%2010.3467%2061.1328C8.41802%2060.1501%206.84989%2058.582%205.86719%2056.6533C5.30129%2055.5427%205.02422%2054.2708%204.88672%2052.5879C4.74949%2050.9079%204.75%2048.7959%204.75%2046V19C4.75%2016.2041%204.74949%2014.0921%204.88672%2012.4121C5.02422%2010.7292%205.30129%209.45734%205.86719%208.34668C6.84989%206.41802%208.41802%204.84989%2010.3467%203.86719C11.4573%203.30129%2012.7292%203.02422%2014.4121%202.88672C16.0921%202.74949%2018.2041%202.75%2021%202.75H59.0645Z'%20stroke='%23DEDCD1'%20stroke-opacity='0.3'%20stroke-width='0.5'%20shape-rendering='crispEdges'/%3e%3cpath%20d='M14.4844%2019.2899L16.6109%2012.6917L17.5147%2012.7101L15.3882%2019.3083L14.4844%2019.2899Z'%20fill='%23C2C0B6'/%3e%3crect%20x='22.9209'%20y='15'%20width='32.0373'%20height='2'%20rx='1'%20fill='%23DEDCD1'%20fill-opacity='0.15'/%3e%3cpath%20d='M14.4844%2030.2899L16.6109%2023.6917L17.5147%2023.7101L15.3882%2030.3083L14.4844%2030.2899Z'%20fill='%23C2C0B6'/%3e%3crect%20x='22.9209'%20y='26'%20width='44.1435'%20height='2'%20rx='1'%20fill='%23DEDCD1'%20fill-opacity='0.15'/%3e%3cpath%20d='M14.4844%2041.2899L16.6109%2034.6917L17.5147%2034.7101L15.3882%2041.3083L14.4844%2041.2899Z'%20fill='%23C2C0B6'/%3e%3crect%20x='22.9209'%20y='37'%20width='38.9607'%20height='2'%20rx='1'%20fill='%23DEDCD1'%20fill-opacity='0.15'/%3e%3cpath%20d='M14.4844%2052.2899L16.6109%2045.6917L17.5147%2045.7101L15.3882%2052.3083L14.4844%2052.2899Z'%20fill='%23C2C0B6'/%3e%3crect%20x='22.9209'%20y='48'%20width='34.6778'%20height='2'%20rx='1'%20fill='%23DEDCD1'%20fill-opacity='0.15'/%3e%3c/g%3e%3cdefs%3e%3cfilter%20id='filter0_d_5136_3558'%20x='0.5'%20y='0.5'%20width='79.0645'%20height='68'%20filterUnits='userSpaceOnUse'%20color-interpolation-filters='sRGB'%3e%3cfeFlood%20flood-opacity='0'%20result='BackgroundImageFix'/%3e%3cfeColorMatrix%20in='SourceAlpha'%20type='matrix'%20values='0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20127%200'%20result='hardAlpha'/%3e%3cfeOffset%20dy='2'/%3e%3cfeGaussianBlur%20stdDeviation='2'/%3e%3cfeComposite%20in2='hardAlpha'%20operator='out'/%3e%3cfeColorMatrix%20type='matrix'%20values='0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200.05%200'/%3e%3cfeBlend%20mode='normal'%20in2='BackgroundImageFix'%20result='effect1_dropShadow_5136_3558'/%3e%3cfeBlend%20mode='normal'%20in='SourceGraphic'%20in2='effect1_dropShadow_5136_3558'%20result='shape'/%3e%3c/filter%3e%3c/defs%3e%3c/svg%3e",
                             media: "(prefers-color-scheme: dark)"
                           }),
-                          n.jsx("img", {
+                          n5.jsx("img", {
                             src: "data:image/svg+xml,%3csvg%20width='80'%20height='69'%20viewBox='0%200%2080%2069'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cg%20filter='url(%23filter0_d_5136_3446)'%3e%3cpath%20d='M5%2019C5%2013.3995%205%2010.5992%206.08993%208.46009C7.04867%206.57847%208.57847%205.04867%2010.4601%204.08993C12.5992%203%2015.3995%203%2021%203H59.0648C64.6654%203%2067.4656%203%2069.6047%204.08993C71.4864%205.04867%2073.0162%206.57847%2073.9749%208.46009C75.0648%2010.5992%2075.0648%2013.3995%2075.0648%2019V46C75.0648%2051.6005%2075.0648%2054.4008%2073.9749%2056.5399C73.0162%2058.4215%2071.4864%2059.9513%2069.6047%2060.9101C67.4656%2062%2064.6654%2062%2059.0648%2062H21C15.3995%2062%2012.5992%2062%2010.4601%2060.9101C8.57847%2059.9513%207.04867%2058.4215%206.08993%2056.5399C5%2054.4008%205%2051.6005%205%2046V19Z'%20fill='white'%20shape-rendering='crispEdges'/%3e%3cpath%20d='M59.0645%202.75C61.8606%202.75%2063.9733%202.74945%2065.6533%202.88672C67.3361%203.02421%2068.6072%203.30141%2069.7178%203.86719C71.6464%204.84987%2073.2146%206.41806%2074.1973%208.34668C74.7632%209.45736%2075.0402%2010.7291%2075.1777%2012.4121C75.315%2014.0921%2075.3145%2016.2041%2075.3145%2019V46C75.3145%2048.7959%2075.315%2050.9079%2075.1777%2052.5879C75.0402%2054.2709%2074.7632%2055.5426%2074.1973%2056.6533C73.2146%2058.5819%2071.6464%2060.1501%2069.7178%2061.1328C68.6072%2061.6986%2067.3361%2061.9758%2065.6533%2062.1133C63.9733%2062.2505%2061.8606%2062.25%2059.0645%2062.25H21C18.2041%2062.25%2016.0921%2062.2505%2014.4121%2062.1133C12.7292%2061.9758%2011.4573%2061.6987%2010.3467%2061.1328C8.41802%2060.1501%206.84989%2058.582%205.86719%2056.6533C5.30129%2055.5427%205.02422%2054.2708%204.88672%2052.5879C4.74949%2050.9079%204.75%2048.7959%204.75%2046V19C4.75%2016.2041%204.74949%2014.0921%204.88672%2012.4121C5.02422%2010.7292%205.30129%209.45734%205.86719%208.34668C6.84989%206.41802%208.41802%204.84989%2010.3467%203.86719C11.4573%203.30129%2012.7292%203.02422%2014.4121%202.88672C16.0921%202.74949%2018.2041%202.75%2021%202.75H59.0645Z'%20stroke='%231F1E1D'%20stroke-opacity='0.3'%20stroke-width='0.5'%20shape-rendering='crispEdges'/%3e%3cpath%20d='M14.4844%2019.2899L16.6109%2012.6917L17.5147%2012.7101L15.3882%2019.3083L14.4844%2019.2899Z'%20fill='%233D3D3A'/%3e%3crect%20x='22.9209'%20y='15'%20width='32.0373'%20height='2'%20rx='1'%20fill='%231F1E1D'%20fill-opacity='0.15'/%3e%3cpath%20d='M14.4844%2030.2899L16.6109%2023.6917L17.5147%2023.7101L15.3882%2030.3083L14.4844%2030.2899Z'%20fill='%233D3D3A'/%3e%3crect%20x='22.9209'%20y='26'%20width='44.1435'%20height='2'%20rx='1'%20fill='%231F1E1D'%20fill-opacity='0.15'/%3e%3cpath%20d='M14.4844%2041.2899L16.6109%2034.6917L17.5147%2034.7101L15.3882%2041.3083L14.4844%2041.2899Z'%20fill='%233D3D3A'/%3e%3crect%20x='22.9209'%20y='37'%20width='38.9607'%20height='2'%20rx='1'%20fill='%231F1E1D'%20fill-opacity='0.15'/%3e%3cpath%20d='M14.4844%2052.2899L16.6109%2045.6917L17.5147%2045.7101L15.3882%2052.3083L14.4844%2052.2899Z'%20fill='%233D3D3A'/%3e%3crect%20x='22.9209'%20y='48'%20width='34.6778'%20height='2'%20rx='1'%20fill='%231F1E1D'%20fill-opacity='0.15'/%3e%3c/g%3e%3cdefs%3e%3cfilter%20id='filter0_d_5136_3446'%20x='0.5'%20y='0.5'%20width='79.0645'%20height='68'%20filterUnits='userSpaceOnUse'%20color-interpolation-filters='sRGB'%3e%3cfeFlood%20flood-opacity='0'%20result='BackgroundImageFix'/%3e%3cfeColorMatrix%20in='SourceAlpha'%20type='matrix'%20values='0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20127%200'%20result='hardAlpha'/%3e%3cfeOffset%20dy='2'/%3e%3cfeGaussianBlur%20stdDeviation='2'/%3e%3cfeComposite%20in2='hardAlpha'%20operator='out'/%3e%3cfeColorMatrix%20type='matrix'%20values='0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200.05%200'/%3e%3cfeBlend%20mode='normal'%20in2='BackgroundImageFix'%20result='effect1_dropShadow_5136_3446'/%3e%3cfeBlend%20mode='normal'%20in='SourceGraphic'%20in2='effect1_dropShadow_5136_3446'%20result='shape'/%3e%3c/filter%3e%3c/defs%3e%3c/svg%3e",
-                            alt: c2.formatMessage({
+                            alt: c8.formatMessage({
                               defaultMessage: "Tasks illustration",
                               id: "heKLO07Qz/"
                             }),
@@ -1736,9 +1776,9 @@ function oe({
                           })
                         ]
                       }),
-                      n.jsx("p", {
+                      n5.jsx("p", {
                         className: "text-text-300 max-w-[200px] mx-auto",
-                        children: n.jsx(t, {
+                        children: n5.jsx(t5, {
                           defaultMessage: "Create your first shortcut to get started",
                           id: "8Y2q4SsIpY"
                         })
@@ -1750,21 +1790,21 @@ function oe({
               })
             ]
           }),
-          k2 && n.jsx(de, {
-            prompt: j2,
+          k8 && n5.jsx(de, {
+            prompt: j8,
             onClose: () => {
-              M2(false);
-              w2(null);
+              M8(false);
+              w8(null);
             },
-            onSave: (e2) => {
-              C2();
-              M2(false);
-              w2(null);
-              N2(
-                e2 ? c2.formatMessage({
+            onSave: (e8) => {
+              C8();
+              M8(false);
+              w8(null);
+              N8(
+                e8 ? c8.formatMessage({
                   defaultMessage: "Shortcut updated",
                   id: "IV5WU06zbs"
-                }) : c2.formatMessage({
+                }) : c8.formatMessage({
                   defaultMessage: "Shortcut added",
                   id: "wn15NDyLWm"
                 })
@@ -1776,74 +1816,74 @@ function oe({
     ]
   });
 }
-function le({ prompt: e2, scheduleText: a2, onEdit: s3, onDelete: r2 }) {
-  return n.jsxs("div", {
-    onClick: s3,
+function le({ prompt: e8, scheduleText: a8, onEdit: s9, onDelete: r8 }) {
+  return n5.jsxs("div", {
+    onClick: s9,
     className: "relative group bg-bg-000 border-[0.5px] border-border-300 rounded-2xl p-4 hover:border-border-200 transition-all shadow-[0_2px_4px_0_rgba(0,0,0,0.04)] hover:shadow-[0_4px_20px_0_rgba(0,0,0,0.08)] w-full cursor-pointer",
     children: [
-      n.jsxs("div", {
+      n5.jsxs("div", {
         className: "flex items-start justify-between gap-2 mb-2",
         children: [
-          n.jsx("div", {
+          n5.jsx("div", {
             className: "flex-1 min-w-0 text-left",
-            children: e2.command && n.jsxs("div", {
+            children: e8.command && n5.jsxs("div", {
               className: "font-large-bold text-text-200 relative overflow-hidden",
               children: [
-                n.jsxs("div", {
+                n5.jsxs("div", {
                   className: "whitespace-nowrap",
                   children: [
-                    n.jsx("span", {
+                    n5.jsx("span", {
                       className: "text-text-500/50 font-mono",
-                      children: n.jsx(t, {
+                      children: n5.jsx(t5, {
                         defaultMessage: "/",
                         id: "XIbwNE7SSU"
                       })
                     }),
-                    n.jsx("span", {
+                    n5.jsx("span", {
                       className: "ml-0.5",
-                      children: e2.command
+                      children: e8.command
                     })
                   ]
                 }),
-                n.jsx("div", {
+                n5.jsx("div", {
                   className: "absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-bg-000 to-transparent pointer-events-none"
                 })
               ]
             })
           }),
-          n.jsx("div", {
-            onClick: (e3) => e3.stopPropagation(),
-            children: n.jsxs(g, {
+          n5.jsx("div", {
+            onClick: (e9) => e9.stopPropagation(),
+            children: n5.jsxs(g5, {
               unstyledTrigger: true,
-              trigger: n.jsx("button", {
+              trigger: n5.jsx("button", {
                 className: "hide-focus-ring p-1 hover:bg-bg-200 rounded transition-colors relative z-10 opacity-0 group-hover:opacity-100",
-                children: n.jsx(j, {
+                children: n5.jsx(j5, {
                   size: 16,
                   className: "text-text-300"
                 })
               }),
               children: [
-                n.jsx(b, {
-                  icon: n.jsx(y, {
+                n5.jsx(b5, {
+                  icon: n5.jsx(y5, {
                     size: 14
                   }),
                   onSelect: () => {
-                    s3();
+                    s9();
                   },
-                  children: n.jsx(t, {
+                  children: n5.jsx(t5, {
                     defaultMessage: "Edit",
                     id: "wEQDC6Wv3/"
                   })
                 }),
-                n.jsx(b, {
-                  icon: n.jsx(v, {
+                n5.jsx(b5, {
+                  icon: n5.jsx(v5, {
                     size: 14
                   }),
                   danger: true,
                   onSelect: () => {
-                    r2();
+                    r8();
                   },
-                  children: n.jsx(t, {
+                  children: n5.jsx(t5, {
                     defaultMessage: "Delete",
                     id: "K3r6DQW7h+"
                   })
@@ -1853,92 +1893,92 @@ function le({ prompt: e2, scheduleText: a2, onEdit: s3, onDelete: r2 }) {
           })
         ]
       }),
-      n.jsx("div", {
+      n5.jsx("div", {
         className: "bg-bg-100 rounded-lg p-3 w-full text-left",
-        children: n.jsx("div", {
+        children: n5.jsx("div", {
           className: "text-sm text-text-300 h-24 overflow-y-auto whitespace-pre-wrap",
-          children: e2.prompt
+          children: e8.prompt
         })
       }),
-      a2 && n.jsx("div", {
+      a8 && n5.jsx("div", {
         className: "mt-3",
-        children: n.jsx("div", {
+        children: n5.jsx("div", {
           className: "text-text-300",
-          children: n.jsx("span", {
+          children: n5.jsx("span", {
             className: "text-xs",
-            children: a2
+            children: a8
           })
         })
       })
     ]
   });
 }
-function de({ prompt: a2, onClose: r2, onSave: i3 }) {
-  const o3 = e();
-  const [l2, d2] = s2.useState(a2?.command || "");
-  const [c2, m2] = s2.useState(a2?.prompt || "");
-  const [h2, p2] = s2.useState("");
-  const [u2, f2] = s2.useState("");
-  const [g2, b2] = s2.useState(false);
-  const y2 = !a2?.id;
-  const v2 = s2.useRef(null);
-  const [j2, E2] = s2.useState(Boolean(a2?.repeatType && a2.repeatType !== "none"));
-  const [D2, L2] = s2.useState(
-    a2?.repeatType && a2.repeatType !== "none" ? a2.repeatType : "once"
+function de({ prompt: a8, onClose: r8, onSave: i9 }) {
+  const o9 = e5();
+  const [l8, d8] = s6.useState(a8?.command || "");
+  const [c8, m8] = s6.useState(a8?.prompt || "");
+  const [h8, p8] = s6.useState("");
+  const [u8, f8] = s6.useState("");
+  const [g8, b8] = s6.useState(false);
+  const y8 = !a8?.id;
+  const v8 = s6.useRef(null);
+  const [j8, E8] = s6.useState(Boolean(a8?.repeatType && a8.repeatType !== "none"));
+  const [D8, L8] = s6.useState(
+    a8?.repeatType && a8.repeatType !== "none" ? a8.repeatType : "once"
   );
-  const [H2, T2] = s2.useState(a2?.specificTime || "09:00");
-  const [F2, O2] = s2.useState(a2?.dayOfWeek ?? 0);
-  const [I2, z2] = s2.useState(a2?.dayOfMonth || 1);
-  const [R2, _2] = s2.useState(
-    a2?.monthAndDay && parseInt(a2.monthAndDay.split("-")[0]) || 1
+  const [H8, T8] = s6.useState(a8?.specificTime || "09:00");
+  const [F8, O8] = s6.useState(a8?.dayOfWeek ?? 0);
+  const [I8, z8] = s6.useState(a8?.dayOfMonth || 1);
+  const [R8, _8] = s6.useState(
+    a8?.monthAndDay && parseInt(a8.monthAndDay.split("-")[0]) || 1
   );
-  const [P3, B3] = s2.useState(
-    a2?.monthAndDay && parseInt(a2.monthAndDay.split("-")[1]) || 1
+  const [P9, B9] = s6.useState(
+    a8?.monthAndDay && parseInt(a8.monthAndDay.split("-")[1]) || 1
   );
-  const [V3, W2] = s2.useState(a2?.specificDate || "");
-  const [U3, Y2] = s2.useState(a2?.url || "");
-  const $2 = w();
+  const [V9, W8] = s6.useState(a8?.specificDate || "");
+  const [U9, Y8] = s6.useState(a8?.url || "");
+  const $8 = w5();
   const __cpShortcutFallbackModelId = "claude-sonnet-4-5-20250929";
-  const [q3, G3] = s2.useState(
-    a2?.model || $2.default || __cpShortcutFallbackModelId
+  const [q9, G9] = s6.useState(
+    a8?.model || $8.default || __cpShortcutFallbackModelId
   );
-  s2.useEffect(() => {
-    const e2 = String($2.default || "").trim();
-    if (!e2) {
+  s6.useEffect(() => {
+    const e8 = String($8.default || "").trim();
+    if (!e8) {
       return;
     }
-    const t2 = Array.isArray($2.options) ? $2.options : [];
-    G3((n2) => {
-      const r3 = String(n2 || "").trim();
-      if (a2?.model && r3 === a2.model) {
-        return n2;
+    const t8 = Array.isArray($8.options) ? $8.options : [];
+    G9((n8) => {
+      const r9 = String(n8 || "").trim();
+      if (a8?.model && r9 === a8.model) {
+        return n8;
       }
-      const i4 = t2.some((e3) => {
-        const t3 = typeof e3 == "string" ? e3 : String(e3?.model || e3?.value || "").trim();
-        return t3 === r3;
+      const i10 = t8.some((e9) => {
+        const t9 = typeof e9 == "string" ? e9 : String(e9?.model || e9?.value || "").trim();
+        return t9 === r9;
       });
-      if (!r3 || r3 === __cpShortcutFallbackModelId || t2.length && !i4) {
-        return e2;
+      if (!r9 || r9 === __cpShortcutFallbackModelId || t8.length && !i10) {
+        return e8;
       }
-      return n2;
+      return n8;
     });
-  }, [a2?.model, $2.default, $2.options]);
-  s2.useEffect(() => {
+  }, [a8?.model, $8.default, $8.options]);
+  s6.useEffect(() => {
     setTimeout(() => {
-      v2.current?.focus();
+      v8.current?.focus();
     }, 100);
-    if (!a2 || !!y2) {
+    if (!a8 || !!y8) {
       chrome.tabs.query(
         {
           active: true,
           currentWindow: true
         },
-        (e2) => {
-          if (e2[0]?.url) {
+        (e8) => {
+          if (e8[0]?.url) {
             try {
-              const t2 = new URL(e2[0].url).origin;
-              if (t2.startsWith("http")) {
-                Y2(t2);
+              const t8 = new URL(e8[0].url).origin;
+              if (t8.startsWith("http")) {
+                Y8(t8);
               }
             } catch {
             }
@@ -1946,29 +1986,29 @@ function de({ prompt: a2, onClose: r2, onSave: i3 }) {
         }
       );
     }
-  }, [a2, y2]);
-  s2.useEffect(() => {
-    const e2 = (e3) => {
-      if (e3.key === "Enter") {
-        const t2 = document.activeElement;
-        if (t2?.tagName !== "INPUT" && t2?.tagName !== "TEXTAREA") {
-          e3.preventDefault();
+  }, [a8, y8]);
+  s6.useEffect(() => {
+    const e8 = (e9) => {
+      if (e9.key === "Enter") {
+        const t8 = document.activeElement;
+        if (t8?.tagName !== "INPUT" && t8?.tagName !== "TEXTAREA") {
+          e9.preventDefault();
           K();
         }
       }
     };
-    document.addEventListener("keydown", e2);
-    return () => document.removeEventListener("keydown", e2);
-  }, [l2, c2]);
+    document.addEventListener("keydown", e8);
+    return () => document.removeEventListener("keydown", e8);
+  }, [l8, c8]);
   const K = async () => {
-    b2(true);
-    f2("");
-    if (l2.trim() && c2.trim()) {
-      if (j2 && U3.trim()) {
-        const e2 = U3.trim();
-        if (!e2.startsWith("http://") && !e2.startsWith("https://")) {
-          f2(
-            o3.formatMessage({
+    b8(true);
+    f8("");
+    if (l8.trim() && c8.trim()) {
+      if (j8 && U9.trim()) {
+        const e8 = U9.trim();
+        if (!e8.startsWith("http://") && !e8.startsWith("https://")) {
+          f8(
+            o9.formatMessage({
               defaultMessage: "URL must start with http:// or https://",
               id: "PMPIVxGCgO"
             })
@@ -1976,10 +2016,10 @@ function de({ prompt: a2, onClose: r2, onSave: i3 }) {
           return;
         }
         try {
-          new URL(e2);
+          new URL(e8);
         } catch {
-          f2(
-            o3.formatMessage({
+          f8(
+            o9.formatMessage({
               defaultMessage: "Invalid URL format",
               id: "Zx2+7F8Kf5"
             })
@@ -1988,78 +2028,78 @@ function de({ prompt: a2, onClose: r2, onSave: i3 }) {
         }
       }
       try {
-        if (a2 && !y2) {
-          const e2 = {
-            prompt: c2.trim(),
-            command: l2.trim(),
-            url: U3.trim() || void 0
+        if (a8 && !y8) {
+          const e8 = {
+            prompt: c8.trim(),
+            command: l8.trim(),
+            url: U9.trim() || void 0
           };
-          if (j2) {
-            e2.repeatType = D2;
-            e2.specificTime = H2;
-            e2.model = q3;
-            if (D2 === "once") {
-              e2.specificDate = V3;
+          if (j8) {
+            e8.repeatType = D8;
+            e8.specificTime = H8;
+            e8.model = q9;
+            if (D8 === "once") {
+              e8.specificDate = V9;
             }
-            if (D2 === "weekly") {
-              e2.dayOfWeek = F2;
+            if (D8 === "weekly") {
+              e8.dayOfWeek = F8;
             }
-            if (D2 === "monthly") {
-              e2.dayOfMonth = I2;
+            if (D8 === "monthly") {
+              e8.dayOfMonth = I8;
             }
-            if (D2 === "annually") {
-              e2.monthAndDay = `${R2.toString().padStart(2, "0")}-${P3.toString().padStart(2, "0")}`;
+            if (D8 === "annually") {
+              e8.monthAndDay = `${R8.toString().padStart(2, "0")}-${P9.toString().padStart(2, "0")}`;
             }
           } else {
-            e2.repeatType = void 0;
-            e2.specificTime = void 0;
-            e2.specificDate = void 0;
-            e2.dayOfWeek = void 0;
-            e2.dayOfMonth = void 0;
-            e2.monthAndDay = void 0;
-            e2.model = void 0;
+            e8.repeatType = void 0;
+            e8.specificTime = void 0;
+            e8.specificDate = void 0;
+            e8.dayOfWeek = void 0;
+            e8.dayOfMonth = void 0;
+            e8.monthAndDay = void 0;
+            e8.model = void 0;
           }
-          await Z.updatePrompt(a2.id, e2);
+          await Z5.updatePrompt(a8.id, e8);
         } else {
-          const e2 = {
-            prompt: c2.trim(),
-            command: l2.trim(),
-            url: U3.trim() || void 0,
+          const e8 = {
+            prompt: c8.trim(),
+            command: l8.trim(),
+            url: U9.trim() || void 0,
             createdAt: Date.now(),
             usageCount: 0
           };
-          if (j2) {
-            e2.repeatType = D2;
-            e2.specificTime = H2;
-            e2.model = q3;
-            if (D2 === "once") {
-              e2.specificDate = V3;
+          if (j8) {
+            e8.repeatType = D8;
+            e8.specificTime = H8;
+            e8.model = q9;
+            if (D8 === "once") {
+              e8.specificDate = V9;
             }
-            if (D2 === "weekly") {
-              e2.dayOfWeek = F2;
+            if (D8 === "weekly") {
+              e8.dayOfWeek = F8;
             }
-            if (D2 === "monthly") {
-              e2.dayOfMonth = I2;
+            if (D8 === "monthly") {
+              e8.dayOfMonth = I8;
             }
-            if (D2 === "annually") {
-              e2.monthAndDay = `${R2.toString().padStart(2, "0")}-${P3.toString().padStart(2, "0")}`;
+            if (D8 === "annually") {
+              e8.monthAndDay = `${R8.toString().padStart(2, "0")}-${P9.toString().padStart(2, "0")}`;
             }
           }
-          await Z.savePrompt(e2);
+          await Z5.savePrompt(e8);
         }
-        i3(!!a2 && !y2);
-      } catch (e2) {
-        p2(e2 instanceof Error ? e2.message : "Failed to save");
+        i9(!!a8 && !y8);
+      } catch (e8) {
+        p8(e8 instanceof Error ? e8.message : "Failed to save");
       }
     }
   };
-  return n.jsxs(k, {
+  return n5.jsxs(k5, {
     isOpen: true,
-    onClose: r2,
-    title: a2 && !y2 ? o3.formatMessage({
+    onClose: r8,
+    title: a8 && !y8 ? o9.formatMessage({
       defaultMessage: "Edit shortcut",
       id: "R592aOW18A"
-    }) : o3.formatMessage({
+    }) : o9.formatMessage({
       defaultMessage: "Create shortcut",
       id: "AzO4h7b149"
     }),
@@ -2067,94 +2107,94 @@ function de({ prompt: a2, onClose: r2, onSave: i3 }) {
     hasCloseButton: true,
     overlayClassName: "[background-color:hsl(var(--always-black)/0.5)!important]",
     children: [
-      n.jsxs("div", {
+      n5.jsxs("div", {
         className: "space-y-4 mt-4",
         children: [
-          n.jsxs("div", {
+          n5.jsxs("div", {
             children: [
-              n.jsx("span", {
+              n5.jsx("span", {
                 className: "font-base text-text-200 block mb-1",
-                children: n.jsx(t, {
+                children: n5.jsx(t5, {
                   defaultMessage: "Name",
                   id: "HAlOn1ZsuY"
                 })
               }),
-              n.jsx(M, {
-                ref: v2,
+              n5.jsx(M5, {
+                ref: v8,
                 type: "text",
-                value: l2,
-                onChange: (e2) => {
-                  const t2 = e2.target.value.replace(/\s/g, "-").replace(/[^a-zA-Z0-9-_]/g, "");
-                  d2(t2);
-                  if (h2) {
-                    p2("");
+                value: l8,
+                onChange: (e8) => {
+                  const t8 = e8.target.value.replace(/\s/g, "-").replace(/[^a-zA-Z0-9-_]/g, "");
+                  d8(t8);
+                  if (h8) {
+                    p8("");
                   }
                 },
-                prepend: n.jsx("span", {
+                prepend: n5.jsx("span", {
                   className: "text-text-300",
-                  children: n.jsx(t, {
+                  children: n5.jsx(t5, {
                     defaultMessage: "/",
                     id: "XIbwNE7SSU"
                   })
                 }),
-                placeholder: o3.formatMessage({
+                placeholder: o9.formatMessage({
                   defaultMessage: "task-name",
                   id: "zfW5u5DbnY"
                 }),
                 className: "w-full text-sm",
-                error: g2 && !l2.trim() || h2?.includes("already in use")
+                error: g8 && !l8.trim() || h8?.includes("already in use")
               }),
-              (g2 && !l2.trim() || h2?.includes("already in use")) && n.jsx(N, {
+              (g8 && !l8.trim() || h8?.includes("already in use")) && n5.jsx(N5, {
                 className: "mt-1",
-                children: g2 && !l2.trim() ? n.jsx(t, {
+                children: g8 && !l8.trim() ? n5.jsx(t5, {
                   defaultMessage: "Name is required",
                   id: "Gvxoji2HqE"
-                }) : h2
+                }) : h8
               })
             ]
           }),
-          n.jsxs("div", {
+          n5.jsxs("div", {
             children: [
-              n.jsx("span", {
+              n5.jsx("span", {
                 className: "font-base text-text-200 block mb-1",
-                children: n.jsx(t, {
+                children: n5.jsx(t5, {
                   defaultMessage: "Prompt",
                   id: "iWKE8shLIt"
                 })
               }),
-              n.jsx(C, {
+              n5.jsx(C5, {
                 required: true,
-                value: c2,
-                onChange: (e2) => m2(e2.target.value),
+                value: c8,
+                onChange: (e8) => m8(e8.target.value),
                 className: "min-h-32 max-h-64 overflow-y-auto font-large text-sm",
-                placeholder: o3.formatMessage({
+                placeholder: o9.formatMessage({
                   defaultMessage: "Enter your prompt text...",
                   id: "xvBEtpDq86"
                 }),
-                error: g2 && !c2.trim() ? o3.formatMessage({
+                error: g8 && !c8.trim() ? o9.formatMessage({
                   defaultMessage: "Prompt is required",
                   id: "E8uSl+czLg"
                 }) : void 0
               })
             ]
           }),
-          n.jsx(A, {
-            scheduleEnabled: j2,
-            setScheduleEnabled: E2,
-            repeatType: D2,
-            setRepeatType: L2,
-            specificDate: V3,
-            setSpecificDate: W2,
-            dayOfWeek: F2,
-            setDayOfWeek: O2,
-            dayOfMonth: I2,
-            setDayOfMonth: z2,
-            month: R2,
-            setMonth: _2,
-            day: P3,
-            setDay: B3,
-            specificTime: H2,
-            setSpecificTime: T2,
+          n5.jsx(A5, {
+            scheduleEnabled: j8,
+            setScheduleEnabled: E8,
+            repeatType: D8,
+            setRepeatType: L8,
+            specificDate: V9,
+            setSpecificDate: W8,
+            dayOfWeek: F8,
+            setDayOfWeek: O8,
+            dayOfMonth: I8,
+            setDayOfMonth: z8,
+            month: R8,
+            setMonth: _8,
+            day: P9,
+            setDay: B9,
+            specificTime: H8,
+            setSpecificTime: T8,
             monthLabels: [
               "January",
               "February",
@@ -2178,41 +2218,41 @@ function de({ prompt: a2, onClose: r2, onSave: i3 }) {
               "Friday",
               "Saturday"
             ],
-            url: U3,
-            setUrl: (e2) => {
-              Y2(e2);
-              if (u2) {
-                f2("");
+            url: U9,
+            setUrl: (e8) => {
+              Y8(e8);
+              if (u8) {
+                f8("");
               }
             },
-            urlError: g2 ? u2 : void 0,
+            urlError: g8 ? u8 : void 0,
             compact: false,
-            model: q3,
-            setModel: G3,
-            modelConfig: $2
+            model: q9,
+            setModel: G9,
+            modelConfig: $8
           }),
-          h2 && !h2.includes("already in use") && n.jsx("div", {
+          h8 && !h8.includes("already in use") && n5.jsx("div", {
             className: "text-danger-000 text-sm",
-            children: h2
+            children: h8
           })
         ]
       }),
-      n.jsxs(S, {
+      n5.jsxs(S5, {
         children: [
-          n.jsx(x, {
-            onClick: r2,
+          n5.jsx(x5, {
+            onClick: r8,
             variant: "secondary",
-            children: n.jsx(t, {
+            children: n5.jsx(t5, {
               defaultMessage: "Cancel",
               id: "47FYwba+bI"
             })
           }),
-          n.jsx(x, {
+          n5.jsx(x5, {
             onClick: K,
-            children: a2 && !y2 ? n.jsx(t, {
+            children: a8 && !y8 ? n5.jsx(t5, {
               defaultMessage: "Save changes",
               id: "X0ha1a+WYV"
-            }) : n.jsx(t, {
+            }) : n5.jsx(t5, {
               defaultMessage: "Create shortcut",
               id: "AzO4h7b149"
             })
@@ -2222,16 +2262,33 @@ function de({ prompt: a2, onClose: r2, onSave: i3 }) {
     ]
   });
 }
+
+// src/pages/options/options-shell.tsx
+import { u as e6, M as t6 } from "./index-5uYI7rOK.js";
+import { r as s7, j as n6 } from "./index-BVS4T5_D.js";
+import {
+  a5 as E6
+} from "./useStorageState-hbwNMVUA.js";
+import {
+  S as T6,
+  g as O6
+} from "./PermissionManager-9s959502.js";
+var __cpOptionsDebugLog6 = (e8, t8, a8) => {
+  try {
+    globalThis.__CP_OPTIONS_DEBUG__?.log(e8, t8, a8);
+  } catch {
+  }
+};
 function ce() {
-  const intl = e();
+  const intl = e6();
   const navStrings = cpGetOptionsNavStrings(intl?.locale || "en-US");
-  const { isAuthenticated: a2 } = E();
-  const i3 = false;
-  const [o3, l2] = s2.useState("");
-  const [d2, c2] = s2.useState(
+  const { isAuthenticated: a8 } = E6();
+  const i9 = false;
+  const [o9, l8] = s7.useState("");
+  const [d8, c8] = s7.useState(
     () => cpGetSettingsTabFromHash(window.location.hash)
   );
-  const [providerSubview, setProviderSubview] = s2.useState(
+  const [providerSubview, setProviderSubview] = s7.useState(
     () => cpGetOptionsSubviewFromHash(window.location.hash)
   );
   const __cpOptionsProviderNavItemId = "cp-options-provider-nav-item";
@@ -2251,129 +2308,129 @@ function ce() {
   const __cpOptionsHashFragmentOptionsPrompt = "options?provider=prompt";
   const __cpOptionsHashFragmentOptionsMcp = "options?provider=mcp";
   const __cpOptionsCustomProviderContract = globalThis.__CP_CONTRACT__?.customProvider || {};
-  const __cpOptionsAccountBootstrapStorageKey = __cpOptionsCustomProviderContract.ANTHROPIC_API_KEY_STORAGE_KEY || T.ANTHROPIC_API_KEY;
-  const __cpOptionsAccountBootstrapReader = O;
-  s2.useEffect(() => {
-    __cpOptionsDebugLog("options.page.mount", {
+  const __cpOptionsAccountBootstrapStorageKey = __cpOptionsCustomProviderContract.ANTHROPIC_API_KEY_STORAGE_KEY || T6.ANTHROPIC_API_KEY;
+  const __cpOptionsAccountBootstrapReader = O6;
+  s7.useEffect(() => {
+    __cpOptionsDebugLog6("options.page.mount", {
       hash: window.location.hash,
-      isAuthenticated: a2
+      isAuthenticated: a8
     });
     return () => {
-      __cpOptionsDebugLog("options.page.unmount", {
+      __cpOptionsDebugLog6("options.page.unmount", {
         hash: window.location.hash
       });
     };
   }, []);
-  s2.useEffect(() => {
-    __cpOptionsAccountBootstrapReader(__cpOptionsAccountBootstrapStorageKey).then((e2) => {
-      __cpOptionsDebugLog("options.page.apiKey.loaded", {
-        hasApiKey: !!e2
+  s7.useEffect(() => {
+    __cpOptionsAccountBootstrapReader(__cpOptionsAccountBootstrapStorageKey).then((e8) => {
+      __cpOptionsDebugLog6("options.page.apiKey.loaded", {
+        hasApiKey: !!e8
       });
-      if (e2) {
-        l2(e2);
+      if (e8) {
+        l8(e8);
       }
-    }).catch((e2) => {
-      __cpOptionsDebugLog(
+    }).catch((e8) => {
+      __cpOptionsDebugLog6(
         "options.page.apiKey.error",
         {
-          error: e2
+          error: e8
         },
         "error"
       );
     });
   }, []);
-  s2.useEffect(() => {
-    const e2 = () => {
-      const e3 = window.location.hash.slice(1);
-      const [t3, a4] = e3.split("?");
-      const s3 = __cpOptionsSettingsTabWhitelist.includes(t3) ? t3 : __cpOptionsSettingsTabDefaultToken;
-      let i4 = "";
-      if (a4) {
-        const e4 = new URLSearchParams(a4);
-        const s4 = String(e4.get(__cpOptionsHashParamProviderKey) || "").trim().toLowerCase();
-        if (s4 === __cpOptionsHashParamTruthyValue || s4 === __cpOptionsProviderSubviewToken) {
-          i4 = __cpOptionsProviderSubviewToken;
-        } else if (s4 === __cpOptionsSessionSubviewToken || s4 === __cpOptionsHashParamProviderAliasSessions) {
-          i4 = __cpOptionsSessionSubviewToken;
-        } else if (s4 === __cpOptionsPromptSubviewToken || s4 === __cpOptionsHashParamProviderAliasPrompts) {
-          i4 = __cpOptionsPromptSubviewToken;
-        } else if (s4 === __cpOptionsMcpSubviewToken) {
-          i4 = __cpOptionsMcpSubviewToken;
+  s7.useEffect(() => {
+    const e8 = () => {
+      const e9 = window.location.hash.slice(1);
+      const [t9, a10] = e9.split("?");
+      const s9 = __cpOptionsSettingsTabWhitelist.includes(t9) ? t9 : __cpOptionsSettingsTabDefaultToken;
+      let i10 = "";
+      if (a10) {
+        const e10 = new URLSearchParams(a10);
+        const s10 = String(e10.get(__cpOptionsHashParamProviderKey) || "").trim().toLowerCase();
+        if (s10 === __cpOptionsHashParamTruthyValue || s10 === __cpOptionsProviderSubviewToken) {
+          i10 = __cpOptionsProviderSubviewToken;
+        } else if (s10 === __cpOptionsSessionSubviewToken || s10 === __cpOptionsHashParamProviderAliasSessions) {
+          i10 = __cpOptionsSessionSubviewToken;
+        } else if (s10 === __cpOptionsPromptSubviewToken || s10 === __cpOptionsHashParamProviderAliasPrompts) {
+          i10 = __cpOptionsPromptSubviewToken;
+        } else if (s10 === __cpOptionsMcpSubviewToken) {
+          i10 = __cpOptionsMcpSubviewToken;
         }
       }
       return {
-        tab: s3,
-        optionsSubview: s3 === __cpOptionsSettingsTabTokenOptions ? i4 : ""
+        tab: s9,
+        optionsSubview: s9 === __cpOptionsSettingsTabTokenOptions ? i10 : ""
       };
     };
-    const __cpOptionsHashStateReader = e2;
-    const t2 = () => {
+    const __cpOptionsHashStateReader = e8;
+    const t8 = () => {
       const {
-        tab: t3,
-        optionsSubview: r3
+        tab: t9,
+        optionsSubview: r9
       } = __cpOptionsHashStateReader();
-      __cpOptionsDebugLog("options.page.hash.parsed", {
+      __cpOptionsDebugLog6("options.page.hash.parsed", {
         hash: window.location.hash,
-        tab: t3,
-        optionsSubview: r3
+        tab: t9,
+        optionsSubview: r9
       });
-      c2(t3);
-      setProviderSubview(r3);
+      c8(t9);
+      setProviderSubview(r9);
     };
     const {
-      tab: a3,
-      optionsSubview: r2
+      tab: a9,
+      optionsSubview: r8
     } = __cpOptionsHashStateReader();
-    __cpOptionsDebugLog("options.page.hash.initial", {
+    __cpOptionsDebugLog6("options.page.hash.initial", {
       hash: window.location.hash,
-      tab: a3,
-      optionsSubview: r2
+      tab: a9,
+      optionsSubview: r8
     });
-    c2(a3);
-    setProviderSubview(r2);
-    window.addEventListener(__cpOptionsHashChangeEventName, t2);
+    c8(a9);
+    setProviderSubview(r8);
+    window.addEventListener(__cpOptionsHashChangeEventName, t8);
     return () => {
-      window.removeEventListener(__cpOptionsHashChangeEventName, t2);
+      window.removeEventListener(__cpOptionsHashChangeEventName, t8);
     };
   }, []);
-  const f2 = (e2) => {
-    __cpOptionsDebugLog("options.page.tab.click", {
-      nextTab: e2,
-      previousTab: d2
+  const f8 = (e8) => {
+    __cpOptionsDebugLog6("options.page.tab.click", {
+      nextTab: e8,
+      previousTab: d8
     });
-    c2(e2);
+    c8(e8);
     setProviderSubview("");
-    window.location.hash = e2;
+    window.location.hash = e8;
   };
-  const __cpOptionsSettingsTabHashWriter = f2;
-  const g2 = (e2) => {
-    __cpOptionsDebugLog("options.page.subview.click", {
-      nextSubview: e2,
+  const __cpOptionsSettingsTabHashWriter = f8;
+  const g8 = (e8) => {
+    __cpOptionsDebugLog6("options.page.subview.click", {
+      nextSubview: e8,
       previousSubview: providerSubview,
-      previousTab: d2
+      previousTab: d8
     });
-    c2(__cpOptionsSettingsTabTokenOptions);
-    setProviderSubview(e2);
-    window.location.hash = e2 === __cpOptionsProviderSubviewToken ? __cpOptionsHashFragmentOptionsProvider : e2 === __cpOptionsSessionSubviewToken ? __cpOptionsHashFragmentOptionsSession : e2 === __cpOptionsPromptSubviewToken ? __cpOptionsHashFragmentOptionsPrompt : e2 === __cpOptionsMcpSubviewToken ? __cpOptionsHashFragmentOptionsMcp : __cpOptionsHashFragmentOptions;
+    c8(__cpOptionsSettingsTabTokenOptions);
+    setProviderSubview(e8);
+    window.location.hash = e8 === __cpOptionsProviderSubviewToken ? __cpOptionsHashFragmentOptionsProvider : e8 === __cpOptionsSessionSubviewToken ? __cpOptionsHashFragmentOptionsSession : e8 === __cpOptionsPromptSubviewToken ? __cpOptionsHashFragmentOptionsPrompt : e8 === __cpOptionsMcpSubviewToken ? __cpOptionsHashFragmentOptionsMcp : __cpOptionsHashFragmentOptions;
   };
-  const __cpOptionsSubviewHashWriter = g2;
-  s2.useEffect(() => {
-    __cpOptionsDebugLog("options.page.state.tab", {
-      activeTab: d2,
+  const __cpOptionsSubviewHashWriter = g8;
+  s7.useEffect(() => {
+    __cpOptionsDebugLog6("options.page.state.tab", {
+      activeTab: d8,
       optionsSubview: providerSubview,
-      hasApiKey: !!o3,
-      isAuthenticated: a2
+      hasApiKey: !!o9,
+      isAuthenticated: a8
     });
-  }, [d2, providerSubview, o3, a2]);
-  return n.jsxs("div", {
+  }, [d8, providerSubview, o9, a8]);
+  return n6.jsxs("div", {
     "data-theme": "claude",
     children: [
-      n.jsxs(X, {
+      n6.jsxs(X, {
         large: true,
-        mdTitle: n.jsx("div", {
+        mdTitle: n6.jsx("div", {
           className: "flex flex-col pl-3",
-          children: n.jsx("span", {
-            children: n.jsx(t, {
+          children: n6.jsx("span", {
+            children: n6.jsx(t6, {
               defaultMessage: "Claw in Chrome settings",
               id: "eDHTgRaIJG"
             })
@@ -2382,109 +2439,109 @@ function ce() {
         sticky: true,
         children: []
       }),
-      n.jsxs(Q, {
+      n6.jsxs(Q, {
         children: [
-          n.jsx("div", {
+          n6.jsx("div", {
             className: "mb-4 md:hidden pl-3",
-            children: n.jsx("h1", {
+            children: n6.jsx("h1", {
               className: "font-heading text-text-200 flex items-center gap-1.5",
-              children: n.jsx(t, {
+              children: n6.jsx(t6, {
                 defaultMessage: "Settings",
                 id: "D3idYvSLF9"
               })
             })
           }),
-          n.jsxs("div", {
+          n6.jsxs("div", {
             className: "grid md:grid-cols-[220px_minmax(0px,_1fr)] gap-x-8 w-full max-w-6xl my-4 md:my-8",
             children: [
-              n.jsxs("nav", {
+              n6.jsxs("nav", {
                 className: "w-full overflow-x-auto -m-2 p-2 self-start md:sticky md:top-4 relative z-10 mb-4 md:mb-0",
                 children: [
-                  n.jsxs("ul", {
+                  n6.jsxs("ul", {
                     className: "flex gap-1 md:flex-col mb-0",
                     children: [
-                      n.jsx("li", {
-                        children: n.jsx(ne, {
+                      n6.jsx("li", {
+                        children: n6.jsx(ne, {
                           href: __cpOptionsNavHrefPermissions,
-                          isActive: d2 === __cpOptionsSettingsTabTokenPermissions,
-                          onClick: () => f2(__cpOptionsSettingsTabTokenPermissions),
-                          children: n.jsx(t, {
+                          isActive: d8 === __cpOptionsSettingsTabTokenPermissions,
+                          onClick: () => f8(__cpOptionsSettingsTabTokenPermissions),
+                          children: n6.jsx(t6, {
                             defaultMessage: "Permissions",
                             id: "SFuk1vRI4X"
                           })
                         })
                       }),
-                      n.jsx("li", {
-                        children: n.jsx(ne, {
+                      n6.jsx("li", {
+                        children: n6.jsx(ne, {
                           href: __cpOptionsNavHrefPrompts,
-                          isActive: d2 === __cpOptionsSettingsTabTokenPrompts,
-                          onClick: () => f2(__cpOptionsSettingsTabTokenPrompts),
-                          children: n.jsx(t, {
+                          isActive: d8 === __cpOptionsSettingsTabTokenPrompts,
+                          onClick: () => f8(__cpOptionsSettingsTabTokenPrompts),
+                          children: n6.jsx(t6, {
                             defaultMessage: "Shortcuts",
                             id: "7FAwwkYilD"
                           })
                         })
                       }),
-                      n.jsx("li", {
-                        children: n.jsx(ne, {
+                      n6.jsx("li", {
+                        children: n6.jsx(ne, {
                           href: __cpOptionsNavHrefOptions,
-                          isActive: d2 === __cpOptionsSettingsTabTokenOptions && providerSubview === "",
-                          onClick: () => f2(__cpOptionsSettingsTabTokenOptions),
-                          children: n.jsx(t, {
+                          isActive: d8 === __cpOptionsSettingsTabTokenOptions && providerSubview === "",
+                          onClick: () => f8(__cpOptionsSettingsTabTokenOptions),
+                          children: n6.jsx(t6, {
                             defaultMessage: "Options",
                             id: "NDV5MqT9ww"
                           })
                         })
                       }),
-                      n.jsx("li", {
+                      n6.jsx("li", {
                         id: __cpOptionsProviderNavItemId,
-                        children: n.jsx(ne, {
+                        children: n6.jsx(ne, {
                           href: __cpOptionsNavHrefOptionsProvider,
-                          isActive: d2 === __cpOptionsSettingsTabTokenOptions && providerSubview === __cpOptionsProviderSubviewToken,
-                          onClick: () => g2(__cpOptionsProviderSubviewToken),
+                          isActive: d8 === __cpOptionsSettingsTabTokenOptions && providerSubview === __cpOptionsProviderSubviewToken,
+                          onClick: () => g8(__cpOptionsProviderSubviewToken),
                           children: navStrings.provider
                         })
                       }),
-                      n.jsx("li", {
+                      n6.jsx("li", {
                         id: __cpOptionsSessionNavItemId,
-                        children: n.jsx(ne, {
+                        children: n6.jsx(ne, {
                           href: __cpOptionsNavHrefOptionsSession,
-                          isActive: d2 === __cpOptionsSettingsTabTokenOptions && providerSubview === __cpOptionsSessionSubviewToken,
-                          onClick: () => g2(__cpOptionsSessionSubviewToken),
+                          isActive: d8 === __cpOptionsSettingsTabTokenOptions && providerSubview === __cpOptionsSessionSubviewToken,
+                          onClick: () => g8(__cpOptionsSessionSubviewToken),
                           children: navStrings.session
                         })
                       }),
-                      n.jsx("li", {
+                      n6.jsx("li", {
                         id: __cpOptionsPromptNavItemId,
-                        children: n.jsx(ne, {
+                        children: n6.jsx(ne, {
                           href: __cpOptionsNavHrefOptionsPrompt,
-                          isActive: d2 === __cpOptionsSettingsTabTokenOptions && providerSubview === __cpOptionsPromptSubviewToken,
-                          onClick: () => g2(__cpOptionsPromptSubviewToken),
+                          isActive: d8 === __cpOptionsSettingsTabTokenOptions && providerSubview === __cpOptionsPromptSubviewToken,
+                          onClick: () => g8(__cpOptionsPromptSubviewToken),
                           children: navStrings.prompt
                         })
                       }),
-                      n.jsx("li", {
+                      n6.jsx("li", {
                         id: __cpOptionsMcpNavItemId,
-                        children: n.jsx(ne, {
+                        children: n6.jsx(ne, {
                           href: __cpOptionsNavHrefOptionsMcp,
-                          isActive: d2 === __cpOptionsSettingsTabTokenOptions && providerSubview === __cpOptionsMcpSubviewToken,
-                          onClick: () => g2(__cpOptionsMcpSubviewToken),
+                          isActive: d8 === __cpOptionsSettingsTabTokenOptions && providerSubview === __cpOptionsMcpSubviewToken,
+                          onClick: () => g8(__cpOptionsMcpSubviewToken),
                           children: navStrings.mcp
                         })
                       }),
-                      i3
+                      i9
                     ]
                   })
                 ]
               }),
-              n.jsxs("div", {
+              n6.jsxs("div", {
                 children: [
-                  d2 === __cpOptionsSettingsTabTokenPermissions && n.jsx(te, {}),
-                  d2 === __cpOptionsSettingsTabTokenPrompts && n.jsx(oe, {}),
-                  d2 === __cpOptionsSettingsTabTokenOptions && n.jsx(J, {
+                  d8 === __cpOptionsSettingsTabTokenPermissions && n6.jsx(te, {}),
+                  d8 === __cpOptionsSettingsTabTokenPrompts && n6.jsx(oe, {}),
+                  d8 === __cpOptionsSettingsTabTokenOptions && n6.jsx(J, {
                     subview: providerSubview
                   }),
-                  d2 === __cpOptionsSettingsTabTokenInternal && i3
+                  d8 === __cpOptionsSettingsTabTokenInternal && i9
                 ]
               })
             ]
@@ -2671,26 +2728,44 @@ After you've drafted the email, click on the "back to inbox" button (left pointi
       }
     ]
   }
-].flatMap((e2) => e2.prompts);
-var __cpOptionsBootstrapRuntimeChain = [R, _, L];
+].flatMap((e8) => e8.prompts);
+
+// src/pages/options/options.page.ts
+import { R as a7 } from "./index-5uYI7rOK.js";
+import { j as n7, R as r7 } from "./index-BVS4T5_D.js";
+import {
+  ap as L7,
+  aq as H7
+} from "./useStorageState-hbwNMVUA.js";
+import {
+  n as R7,
+  o as _7
+} from "./PermissionManager-9s959502.js";
+var __cpOptionsDebugLog7 = (e8, t8, a8) => {
+  try {
+    globalThis.__CP_OPTIONS_DEBUG__?.log(e8, t8, a8);
+  } catch {
+  }
+};
+var __cpOptionsBootstrapRuntimeChain = [R7, _7, L7];
 var __cpOptionsRootComponent = ce;
-var __cpOptionsAppShell = H;
-R();
-_();
-L();
+var __cpOptionsAppShell = H7;
+R7();
+_7();
+L7();
 var __cpOptionsRootMountElementId = "root";
-__cpOptionsDebugLog("options.bootstrap.before-render", {
+__cpOptionsDebugLog7("options.bootstrap.before-render", {
   hasRoot: !!document.getElementById(__cpOptionsRootMountElementId),
   hash: window.location.hash
 });
-a.createRoot(document.getElementById(__cpOptionsRootMountElementId)).render(
-  n.jsx(r.StrictMode, {
-    children: n.jsx(__cpOptionsAppShell, {
+a7.createRoot(document.getElementById(__cpOptionsRootMountElementId)).render(
+  n7.jsx(r7.StrictMode, {
+    children: n7.jsx(__cpOptionsAppShell, {
       pageName: "Options",
-      children: n.jsx(__cpOptionsRootComponent, {})
+      children: n7.jsx(__cpOptionsRootComponent, {})
     })
   })
 );
-__cpOptionsDebugLog("options.bootstrap.after-render", {
+__cpOptionsDebugLog7("options.bootstrap.after-render", {
   hash: window.location.hash
 });
